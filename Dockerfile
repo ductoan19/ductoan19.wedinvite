@@ -17,7 +17,7 @@ RUN useradd --create-home --uid 1000 app \
     && chown -R app:app /app
 USER app
 
-COPY --chown=app:app main.py ./
+COPY --chown=app:app main.py seed.py ./
 COPY --chown=app:app static/ ./static/
 
 EXPOSE 8000

@@ -8,14 +8,18 @@
     "start": ".venv\\Scripts\\uvicorn main:app --host 127.0.0.1 --port 8000 --reload",
     "start:prod": ".venv\\Scripts\\uvicorn main:app --host 0.0.0.0 --port 8000",
     "open": "start http://127.0.0.1:8000",
-    "docker:up": "docker compose up -d --build",
-    "docker:down": "docker compose down",
+
+    "docker:up": "docker compose up -d --build --remove-orphans",
+    "docker:down": "docker compose down --remove-orphans",
     "docker:logs": "docker compose logs -f",
-    "docker:rebuild": "docker compose up -d --build --force-recreate",
-    "wsl:docker:up": "wsl docker compose up -d --build",
-    "wsl:docker:down": "wsl docker compose down",
+    "docker:rebuild": "docker compose up -d --build --force-recreate --remove-orphans",
+    "docker:redeploy": "docker compose down --remove-orphans && docker compose up -d --build",
+
+    "wsl:docker:up": "wsl docker compose up -d --build --remove-orphans",
+    "wsl:docker:down": "wsl docker compose down --remove-orphans",
     "wsl:docker:logs": "wsl docker compose logs -f",
-    "wsl:docker:rebuild": "wsl docker compose up -d --build --force-recreate"
+    "wsl:docker:rebuild": "wsl docker compose up -d --build --force-recreate --remove-orphans",
+    "wsl:docker:redeploy": "wsl docker compose down --remove-orphans && wsl docker compose up -d --build"
   },
   "author": "",
   "license": "ISC"

@@ -1,5 +1,5 @@
 services:
-  web:
+  wedinvite:
     build: .
     image: wedinvite:latest
     container_name: wedinvite

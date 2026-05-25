@@ -3,20 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-  <title>Đức Toàn ❦ Cô Dâu — Thiệp Cưới</title>
+  <title>Đức Toàn ❦ Công Ngân — Thiệp Cưới</title>
   <meta name="description" content="Trân trọng kính mời quý khách đến chung vui cùng chúng tôi trong ngày trọng đại." />
-  <meta property="og:title" content="Thiệp Cưới — Đức Toàn ❦ Cô Dâu" />
+  <meta property="og:title" content="Thiệp Cưới — Đức Toàn ❦ Công Ngân" />
   <meta property="og:description" content="Trân trọng kính mời quý khách đến chung vui cùng chúng tôi." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#fbf6ee" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Dancing+Script:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
 
+  <!-- Hero image — high-priority so it paints fast -->
+  <link rel="preload" as="image" href="/assets/hero.jpg" fetchpriority="high" />
+
   <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
   <link rel="stylesheet" href="/style.css" />
+  <!-- Swiper CSS loaded only when the gallery is needed (after gate opens) -->
+  <link id="swiper-css" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print" onload="this.media='all'" />
 </head>
 <body>
 
@@ -28,11 +34,11 @@
           <circle class="mono-circle" cx="100" cy="100" r="80" fill="none" />
           <text class="mono-letter mono-letter--left" x="70" y="120" text-anchor="middle">T</text>
           <text class="mono-letter mono-letter--amp" x="100" y="125" text-anchor="middle">&amp;</text>
-          <text class="mono-letter mono-letter--right" x="130" y="120" text-anchor="middle">D</text>
+          <text class="mono-letter mono-letter--right" x="130" y="120" text-anchor="middle">N</text>
         </svg>
       </div>
       <p class="gate__hello">Trân trọng kính mời</p>
-      <h1 class="gate__names">Đức Toàn <span>&amp;</span> Cô Dâu</h1>
+      <h1 class="gate__names">Đức Toàn <span>&amp;</span> Công Ngân</h1>
       <p class="gate__date">— 15 . 11 . 2026 —</p>
       <button id="open-btn" class="btn btn--primary">Mở thiệp ✦</button>
       <p class="gate__hint">Bật loa để có trải nghiệm tốt hơn 🎵</p>
@@ -50,6 +56,15 @@
   <!-- Cursor heart trail container (desktop only) -->
   <div id="cursor-trail" class="cursor-trail" aria-hidden="true"></div>
 
+  <!-- Floating wish toast — cycles through all wishes after the gate opens -->
+  <div id="wish-toast" class="wish-toast" hidden aria-live="polite">
+    <div class="wish-toast__card">
+      <button class="wish-toast__close" aria-label="Đóng">✕</button>
+      <p class="wish-toast__head">💌 <span class="wish-toast__name"></span></p>
+      <p class="wish-toast__msg"></p>
+    </div>
+  </div>
+
   <main id="content" class="content" hidden>
 
     <!-- ╔══ HERO with parallax + particles ══╗ -->
@@ -64,13 +79,13 @@
             <circle class="mono-circle" cx="110" cy="110" r="90" fill="none" />
             <text class="mono-letter mono-letter--left" x="78" y="135" text-anchor="middle">T</text>
             <text class="mono-letter mono-letter--amp" x="110" y="138" text-anchor="middle">&amp;</text>
-            <text class="mono-letter mono-letter--right" x="142" y="135" text-anchor="middle">D</text>
+            <text class="mono-letter mono-letter--right" x="142" y="135" text-anchor="middle">N</text>
           </svg>
         </div>
         <h1 class="hero__names">
           <span data-aos="fade-right" data-aos-delay="400">Đức Toàn</span>
           <span class="hero__amp" data-aos="zoom-in" data-aos-delay="600">&</span>
-          <span data-aos="fade-left" data-aos-delay="400">Cô Dâu</span>
+          <span data-aos="fade-left" data-aos-delay="400">Công Ngân</span>
         </h1>
         <p class="hero__date" data-aos="fade-up" data-aos-delay="800">Chủ Nhật, 15 tháng 11, 2026</p>
         <div class="hero__scroll">↓</div>
@@ -129,8 +144,8 @@
       <div class="couple__card" data-aos="fade-left">
         <div class="couple__photo couple__photo--bride"></div>
         <p class="couple__role">Cô dâu</p>
-        <h3 class="couple__name">Tên Cô Dâu</h3>
-        <p class="couple__parents">Con ông: <b>Lê Văn C</b><br />và bà: <b>Phạm Thị D</b></p>
+        <h3 class="couple__name">Công Thị Ngân</h3>
+        <p class="couple__parents">Con ông: <b>Công Văn C</b><br />và bà: <b>Trần Thị D</b></p>
       </div>
     </section>
 
@@ -425,12 +440,12 @@
           vì đã dành thời gian đọc đến những dòng này. Sự hiện diện của bạn trong ngày đặc biệt
           là điều mà chúng mình sẽ luôn ghi nhớ.
         </p>
-        <p class="thanks__sig">— Toàn &amp; (Cô dâu) —</p>
+        <p class="thanks__sig">— Toàn &amp; Ngân —</p>
       </div>
     </section>
 
     <footer class="footer">
-      <p>Made with 💖 — Đức Toàn &amp; Cô Dâu · 2026</p>
+      <p>Made with 💖 — Đức Toàn &amp; Công Ngân · 2026</p>
     </footer>
   </main>
 
@@ -447,11 +462,10 @@
   </div>
 
   <!-- ╔══ CDN Libraries ══╗ -->
-  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/rellax@1.12.1/rellax.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.12.0/tsparticles.bundle.min.js"></script>
-  <script src="/app.js"></script>
+  <!-- Only the lightweight, immediately-needed scripts load upfront -->
+  <script defer src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- Swiper, Rellax, tsParticles are loaded dynamically by app.js after the gate opens -->
+  <script defer src="/app.js"></script>
 </body>
 </html>
