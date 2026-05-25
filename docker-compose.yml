@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    image: wedinvite:latest
+    container_name: wedinvite
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9999:8000"
+    environment:
+      ADMIN_KEY: ${ADMIN_KEY:-change-me}
+    volumes:
+      # Persist RSVP + wishes database across container restarts/rebuilds
+      - ./data:/app/data
+      # Hot-swap photos without rebuilding the image (optional — remove for fully immutable deploy)
+      - ./static/assets:/app/static/assets:ro
