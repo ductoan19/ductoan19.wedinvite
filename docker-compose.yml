@@ -9,7 +9,10 @@ services:
     environment:
       ADMIN_KEY: ${ADMIN_KEY:-change-me}
     volumes:
-      # Persist RSVP + wishes database across container restarts/rebuilds
-      - ./data:/app/data
+      # Named volume — survives container removal, gone with `docker compose down -v`
+      - wedding-data:/app/data
       # Hot-swap photos without rebuilding the image (optional — remove for fully immutable deploy)
       - ./static/assets:/app/static/assets:ro
+
+volumes:
+  wedding-data:
