@@ -51,7 +51,6 @@ document.addEventListener("DOMContentLoaded", () => {
   bindWishes();
   loadWishes();
   bindQuiz();
-  bindShake();
   bindCursorTrail();
   initCountdown();
   bindRunawayNo();
@@ -622,35 +621,3 @@ function rainPetals(count = 15) {
   }
 }
 
-// ===== Shake easter egg (mobile) =====
-function bindShake() {
-  let lastX = 0, lastY = 0, lastZ = 0, lastTime = 0;
-  const threshold = 15;
-
-  function handler(e) {
-    const acc = e.accelerationIncludingGravity;
-    if (!acc) return;
-    const now = Date.now();
-    if (now - lastTime < 200) return;
-    const dx = Math.abs(acc.x - lastX);
-    const dy = Math.abs(acc.y - lastY);
-    const dz = Math.abs(acc.z - lastZ);
-    if (dx + dy + dz > threshold && lastTime !== 0) {
-      rainPetals(40);
-      confetti({ particleCount: 60, spread: 100, origin: { y: 0.6 } });
-    }
-    lastX = acc.x; lastY = acc.y; lastZ = acc.z; lastTime = now;
-  }
-
-  if (typeof DeviceMotionEvent !== "undefined" &&
-      typeof DeviceMotionEvent.requestPermission === "function") {
-    document.body.addEventListener("click", async () => {
-      try {
-        const r = await DeviceMotionEvent.requestPermission();
-        if (r === "granted") window.addEventListener("devicemotion", handler);
-      } catch {}
-    }, { once: true });
-  } else if (typeof window.DeviceMotionEvent !== "undefined") {
-    window.addEventListener("devicemotion", handler);
-  }
-}
