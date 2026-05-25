@@ -52,7 +52,6 @@ WISHES = [
     ("Priya & Rohan",  "Wishing you joy beyond measure and love that grows deeper every year 🪔💖"),
     ("Liam (NZ)",      "All the best from down under, you legends! Have an absolute cracker of a wedding 🥳"),
     ("María & Pablo",  "¡Felicidades! May your home always be filled with laughter, love, and great food 🌹"),
-    ("Team @ Nallian", "Congrats from the whole team! 🎊 We expect wedding photos in the next standup 📸"),
     ("Tom Anderson",   "Big day finally here! So proud of you, mate. Wishing you both the absolute best 🥂"),
 ]
 

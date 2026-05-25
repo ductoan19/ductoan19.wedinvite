@@ -578,13 +578,17 @@ function bindRunawayNo() {
     });
   }
 
-  // Clicks: handles touch dodge + post-dodge guilt cascade
+  // Clicks: handles touch dodge + post-dodge guilt cascade.
+  // Button stays at its dodged position between taps so visitor has to chase it,
+  // just like the hover behavior on desktop. Only settles home after MAX_DODGES.
   noLabel.addEventListener("click", (e) => {
     if (dodgeCount < MAX_DODGES) {
       e.preventDefault();
       dodgeCount++;
       dodge(e);
-      setTimeout(settle, 700);
+      if (dodgeCount >= MAX_DODGES) {
+        setTimeout(settle, 700); // give up, return home for guilt phase
+      }
       return;
     }
 
