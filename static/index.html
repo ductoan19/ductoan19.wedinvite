@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+  <title>Đức Toàn ❦ Cô Dâu — Thiệp Cưới</title>
+  <meta name="description" content="Trân trọng kính mời quý khách đến chung vui cùng chúng tôi trong ngày trọng đại." />
+  <meta property="og:title" content="Thiệp Cưới — Đức Toàn ❦ Cô Dâu" />
+  <meta property="og:description" content="Trân trọng kính mời quý khách đến chung vui cùng chúng tôi." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#fbf6ee" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Dancing+Script:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <!-- ╔══ LANDING GATE ══╗ -->
+  <div id="gate" class="gate">
+    <div class="gate__inner">
+      <div class="monogram monogram--gate">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle class="mono-circle" cx="100" cy="100" r="80" fill="none" />
+          <text class="mono-letter mono-letter--left" x="70" y="120" text-anchor="middle">T</text>
+          <text class="mono-letter mono-letter--amp" x="100" y="125" text-anchor="middle">&amp;</text>
+          <text class="mono-letter mono-letter--right" x="130" y="120" text-anchor="middle">D</text>
+        </svg>
+      </div>
+      <p class="gate__hello">Trân trọng kính mời</p>
+      <h1 class="gate__names">Đức Toàn <span>&amp;</span> Cô Dâu</h1>
+      <p class="gate__date">— 15 . 11 . 2026 —</p>
+      <button id="open-btn" class="btn btn--primary">Mở thiệp ✦</button>
+      <p class="gate__hint">Bật loa để có trải nghiệm tốt hơn 🎵</p>
+    </div>
+  </div>
+
+  <!-- Music -->
+  <audio id="bgm" loop preload="auto">
+    <source src="/assets/music.mp3" type="audio/mpeg" />
+  </audio>
+  <button id="music-toggle" class="music-toggle" aria-label="Bật/tắt nhạc">
+    <span class="music-toggle__icon">♪</span>
+  </button>
+
+  <!-- Cursor heart trail container (desktop only) -->
+  <div id="cursor-trail" class="cursor-trail" aria-hidden="true"></div>
+
+  <main id="content" class="content" hidden>
+
+    <!-- ╔══ HERO with parallax + particles ══╗ -->
+    <section class="hero">
+      <div class="hero__bg" data-rellax-speed="-4"></div>
+      <div id="tsparticles" class="hero__particles"></div>
+      <div class="hero__overlay"></div>
+      <div class="hero__inner">
+        <p class="hero__save" data-aos="fade-down">Save the Date</p>
+        <div class="hero__monogram" data-aos="zoom-in" data-aos-delay="200">
+          <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle class="mono-circle" cx="110" cy="110" r="90" fill="none" />
+            <text class="mono-letter mono-letter--left" x="78" y="135" text-anchor="middle">T</text>
+            <text class="mono-letter mono-letter--amp" x="110" y="138" text-anchor="middle">&amp;</text>
+            <text class="mono-letter mono-letter--right" x="142" y="135" text-anchor="middle">D</text>
+          </svg>
+        </div>
+        <h1 class="hero__names">
+          <span data-aos="fade-right" data-aos-delay="400">Đức Toàn</span>
+          <span class="hero__amp" data-aos="zoom-in" data-aos-delay="600">&</span>
+          <span data-aos="fade-left" data-aos-delay="400">Cô Dâu</span>
+        </h1>
+        <p class="hero__date" data-aos="fade-up" data-aos-delay="800">Chủ Nhật, 15 tháng 11, 2026</p>
+        <div class="hero__scroll">↓</div>
+      </div>
+    </section>
+
+    <!-- Floral divider -->
+    <div class="divider divider--floral" aria-hidden="true">
+      <svg viewBox="0 0 600 60" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,30 Q150,5 300,30 T600,30" fill="none" stroke="currentColor" stroke-width="1"/>
+        <circle cx="300" cy="30" r="3" fill="currentColor"/>
+        <circle cx="200" cy="22" r="2" fill="currentColor" opacity="0.5"/>
+        <circle cx="400" cy="22" r="2" fill="currentColor" opacity="0.5"/>
+      </svg>
+    </div>
+
+    <!-- ╔══ COUNTDOWN ══╗ -->
+    <section class="section section--countdown" data-aos="fade-up">
+      <p class="eyebrow">Đếm ngược</p>
+      <h2 class="section__title">Còn bao lâu nữa?</h2>
+      <div class="countdown" id="countdown" data-target="2026-11-15T17:00:00+07:00">
+        <div class="countdown__cell"><span class="countdown__num" data-unit="days">--</span><span class="countdown__label">Ngày</span></div>
+        <div class="countdown__cell"><span class="countdown__num" data-unit="hours">--</span><span class="countdown__label">Giờ</span></div>
+        <div class="countdown__cell"><span class="countdown__num" data-unit="minutes">--</span><span class="countdown__label">Phút</span></div>
+        <div class="countdown__cell"><span class="countdown__num" data-unit="seconds">--</span><span class="countdown__label">Giây</span></div>
+      </div>
+    </section>
+
+    <div class="divider divider--floral" aria-hidden="true">
+      <svg viewBox="0 0 600 60" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,30 Q150,55 300,30 T600,30" fill="none" stroke="currentColor" stroke-width="1"/>
+        <circle cx="300" cy="30" r="3" fill="currentColor"/>
+      </svg>
+    </div>
+
+    <!-- ╔══ STORY ══╗ -->
+    <section class="section section--story" data-aos="fade-up">
+      <p class="eyebrow">Chuyện chúng mình</p>
+      <h2 class="section__title">Hành trình yêu thương</h2>
+      <p class="story__text">
+        Chúng tôi đã gặp nhau, đã yêu, và bây giờ là lúc để bắt đầu chương mới
+        cùng nhau. Cảm ơn bạn vì đã luôn ở bên — và hôm nay, chúng tôi mong được
+        cùng bạn viết tiếp khoảnh khắc đáng nhớ này.
+      </p>
+    </section>
+
+    <!-- ╔══ COUPLE ══╗ -->
+    <section class="section couple" data-aos="fade-up">
+      <div class="couple__card" data-aos="fade-right">
+        <div class="couple__photo couple__photo--groom"></div>
+        <p class="couple__role">Chú rể</p>
+        <h3 class="couple__name">Nguyễn Đức Toàn</h3>
+        <p class="couple__parents">Con ông: <b>Nguyễn Văn A</b><br />và bà: <b>Trần Thị B</b></p>
+      </div>
+      <div class="couple__heart">❦</div>
+      <div class="couple__card" data-aos="fade-left">
+        <div class="couple__photo couple__photo--bride"></div>
+        <p class="couple__role">Cô dâu</p>
+        <h3 class="couple__name">Tên Cô Dâu</h3>
+        <p class="couple__parents">Con ông: <b>Lê Văn C</b><br />và bà: <b>Phạm Thị D</b></p>
+      </div>
+    </section>
+
+    <!-- ╔══ TIMELINE / OUR STORY ══╗ -->
+    <section class="section section--timeline" data-aos="fade-up">
+      <p class="eyebrow">Dòng thời gian</p>
+      <h2 class="section__title">Chúng mình đã đi qua...</h2>
+      <ol class="timeline">
+        <li class="timeline__item" data-aos="fade-up">
+          <div class="timeline__photo" style="background-image:url('/assets/story-1.jpg')"></div>
+          <div class="timeline__body">
+            <p class="timeline__date">Tháng 5 · 2021</p>
+            <h3>Lần đầu gặp gỡ</h3>
+            <p>Một buổi chiều mưa, một quán cà phê nhỏ, và một ánh mắt vô tình...</p>
+          </div>
+        </li>
+        <li class="timeline__item" data-aos="fade-up">
+          <div class="timeline__photo" style="background-image:url('/assets/story-2.jpg')"></div>
+          <div class="timeline__body">
+            <p class="timeline__date">Tháng 9 · 2021</p>
+            <h3>Hẹn hò đầu tiên</h3>
+            <p>Bữa tối vụng về, tay run run, nhưng nụ cười thì không thể nào quên.</p>
+          </div>
+        </li>
+        <li class="timeline__item" data-aos="fade-up">
+          <div class="timeline__photo" style="background-image:url('/assets/story-3.jpg')"></div>
+          <div class="timeline__body">
+            <p class="timeline__date">Tháng 6 · 2023</p>
+            <h3>Chuyến đi đáng nhớ</h3>
+            <p>Đà Lạt — nơi chúng mình hứa sẽ đi cùng nhau thật xa.</p>
+          </div>
+        </li>
+        <li class="timeline__item" data-aos="fade-up">
+          <div class="timeline__photo" style="background-image:url('/assets/story-4.jpg')"></div>
+          <div class="timeline__body">
+            <p class="timeline__date">Tháng 12 · 2025</p>
+            <h3>Lời cầu hôn</h3>
+            <p>"Em đồng ý" — ba từ làm trái tim anh đập muốn vỡ tung.</p>
+          </div>
+        </li>
+        <li class="timeline__item" data-aos="fade-up">
+          <div class="timeline__photo" style="background-image:url('/assets/story-5.jpg')"></div>
+          <div class="timeline__body">
+            <p class="timeline__date">15.11.2026</p>
+            <h3>Ngày của chúng mình</h3>
+            <p>Và hôm nay, chúng mình bắt đầu một chương mới — cùng bạn ❦</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <div class="divider divider--floral" aria-hidden="true">
+      <svg viewBox="0 0 600 60" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,30 Q150,5 300,30 T600,30" fill="none" stroke="currentColor" stroke-width="1"/>
+        <circle cx="300" cy="30" r="3" fill="currentColor"/>
+      </svg>
+    </div>
+
+    <!-- ╔══ PHOTO GALLERY ══╗ -->
+    <section class="section section--gallery" data-aos="fade-up">
+      <p class="eyebrow">Album</p>
+      <h2 class="section__title">Khoảnh khắc của chúng mình</h2>
+
+      <div class="swiper gallery">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide"><img src="/assets/gallery-1.jpg" alt="" loading="lazy"/></div>
+          <div class="swiper-slide"><img src="/assets/gallery-2.jpg" alt="" loading="lazy"/></div>
+          <div class="swiper-slide"><img src="/assets/gallery-3.jpg" alt="" loading="lazy"/></div>
+          <div class="swiper-slide"><img src="/assets/gallery-4.jpg" alt="" loading="lazy"/></div>
+          <div class="swiper-slide"><img src="/assets/gallery-5.jpg" alt="" loading="lazy"/></div>
+          <div class="swiper-slide"><img src="/assets/gallery-6.jpg" alt="" loading="lazy"/></div>
+          <div class="swiper-slide"><img src="/assets/gallery-7.jpg" alt="" loading="lazy"/></div>
+          <div class="swiper-slide"><img src="/assets/gallery-8.jpg" alt="" loading="lazy"/></div>
+        </div>
+        <div class="swiper-pagination"></div>
+        <div class="swiper-button-prev"></div>
+        <div class="swiper-button-next"></div>
+      </div>
+
+      <!-- Polaroid trio -->
+      <div class="polaroids">
+        <figure class="polaroid polaroid--rot-l" data-aos="zoom-in"><div class="polaroid__img" style="background-image:url('/assets/polaroid-1.jpg')"></div><figcaption>Em & Anh ✨</figcaption></figure>
+        <figure class="polaroid polaroid--rot-r" data-aos="zoom-in" data-aos-delay="120"><div class="polaroid__img" style="background-image:url('/assets/polaroid-2.jpg')"></div><figcaption>Đà Lạt — 2023</figcaption></figure>
+        <figure class="polaroid polaroid--rot-l" data-aos="zoom-in" data-aos-delay="240"><div class="polaroid__img" style="background-image:url('/assets/polaroid-3.jpg')"></div><figcaption>Lễ cầu hôn 💍</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ╔══ EVENTS (two: vu quy + tiệc cưới) ══╗ -->
+    <section class="section section--events" data-aos="fade-up">
+      <p class="eyebrow">Sự kiện</p>
+      <h2 class="section__title">Hai ngày trọng đại</h2>
+
+      <div class="events">
+        <article class="event-card" data-aos="fade-right">
+          <p class="event-card__kind">Lễ Vu Quy</p>
+          <p class="event-card__weekday">Thứ Bảy</p>
+          <p class="event-card__day">14</p>
+          <p class="event-card__month">Tháng 11 · 2026</p>
+          <p class="event-card__time">🕘 9:00 — Đón họ nhà trai</p>
+          <h3>Tư gia nhà gái</h3>
+          <p class="event-card__addr">456 Đường ABC, TP. Hải Phòng</p>
+          <a class="btn btn--ghost" href="https://maps.google.com/?q=Hai+Phong" target="_blank" rel="noopener">Chỉ đường ↗</a>
+        </article>
+
+        <div class="events__divider" aria-hidden="true">❦</div>
+
+        <article class="event-card" data-aos="fade-left">
+          <p class="event-card__kind">Lễ Thành Hôn</p>
+          <p class="event-card__weekday">Chủ Nhật</p>
+          <p class="event-card__day">15</p>
+          <p class="event-card__month">Tháng 11 · 2026</p>
+          <p class="event-card__time">🕔 17:00 — Tiệc bắt đầu</p>
+          <h3>Trung tâm tiệc cưới ABC</h3>
+          <p class="event-card__addr">123 Đường XYZ, Quận 1, Hà Nội</p>
+          <a class="btn btn--ghost" href="https://maps.google.com/?q=ABC+wedding" target="_blank" rel="noopener">Chỉ đường ↗</a>
+        </article>
+      </div>
+
+      <!-- Map preview -->
+      <div class="map-preview" data-aos="fade-up">
+        <a href="https://maps.google.com/?q=ABC+wedding" target="_blank" rel="noopener">
+          <img src="/assets/map.jpg" alt="Bản đồ địa điểm tiệc cưới" loading="lazy"/>
+          <span class="map-preview__pin">📍 Xem trên Google Maps</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ╔══ SCHEDULE OF THE DAY ══╗ -->
+    <section class="section section--schedule" data-aos="fade-up">
+      <p class="eyebrow">Chương trình</p>
+      <h2 class="section__title">Lịch trình ngày cưới</h2>
+      <ul class="schedule">
+        <li data-aos="fade-up"><span class="schedule__time">16:30</span><span class="schedule__icon">🌸</span><span class="schedule__what">Đón khách & chụp ảnh lưu niệm</span></li>
+        <li data-aos="fade-up"><span class="schedule__time">17:00</span><span class="schedule__icon">💍</span><span class="schedule__what">Nghi lễ thành hôn</span></li>
+        <li data-aos="fade-up"><span class="schedule__time">17:30</span><span class="schedule__icon">🥂</span><span class="schedule__what">Khai tiệc — nâng ly chúc mừng</span></li>
+        <li data-aos="fade-up"><span class="schedule__time">19:00</span><span class="schedule__icon">🎂</span><span class="schedule__what">Cắt bánh cưới & rót rượu</span></li>
+        <li data-aos="fade-up"><span class="schedule__time">19:30</span><span class="schedule__icon">💃</span><span class="schedule__what">First dance & văn nghệ</span></li>
+        <li data-aos="fade-up"><span class="schedule__time">21:00</span><span class="schedule__icon">✨</span><span class="schedule__what">Kết thúc — chia tay & cảm ơn</span></li>
+      </ul>
+    </section>
+
+    <!-- ╔══ DRESS CODE ══╗ -->
+    <section class="section section--dresscode" data-aos="fade-up">
+      <p class="eyebrow">Trang phục</p>
+      <h2 class="section__title">Tông màu của ngày cưới</h2>
+      <p class="dresscode__text">Chúng mình mong bạn cùng diện những tông màu pastel nhẹ nhàng để bữa tiệc thêm rực rỡ ✨</p>
+      <div class="palette">
+        <div class="palette__swatch" style="background:#f3d6cf" data-aos="zoom-in"><span>Hồng phấn</span></div>
+        <div class="palette__swatch" style="background:#e9dcc4" data-aos="zoom-in" data-aos-delay="80"><span>Be kem</span></div>
+        <div class="palette__swatch" style="background:#c8d4c1" data-aos="zoom-in" data-aos-delay="160"><span>Xanh sage</span></div>
+        <div class="palette__swatch" style="background:#d4b896" data-aos="zoom-in" data-aos-delay="240"><span>Vàng cát</span></div>
+        <div class="palette__swatch palette__swatch--dark" style="background:#7a5c4e" data-aos="zoom-in" data-aos-delay="320"><span>Nâu đất</span></div>
+      </div>
+    </section>
+
+    <div class="divider divider--floral" aria-hidden="true">
+      <svg viewBox="0 0 600 60" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,30 Q150,55 300,30 T600,30" fill="none" stroke="currentColor" stroke-width="1"/>
+        <circle cx="300" cy="30" r="3" fill="currentColor"/>
+      </svg>
+    </div>
+
+    <!-- ╔══ GIFT (QR) ══╗ -->
+    <section class="section section--gift" data-aos="fade-up">
+      <p class="eyebrow">Hộp mừng cưới</p>
+      <h2 class="section__title">Gửi lời chúc qua phong bì điện tử</h2>
+      <p class="gift__text">Sự hiện diện của bạn là món quà lớn nhất. Nếu muốn tặng thêm một chút yêu thương, bạn có thể quét mã QR bên dưới ✨</p>
+      <div class="gift__buttons">
+        <button class="btn btn--primary" data-qr="groom">QR Chú rể</button>
+        <button class="btn btn--primary" data-qr="bride">QR Cô dâu</button>
+      </div>
+    </section>
+
+    <!-- ╔══ RSVP ══╗ -->
+    <section class="section section--rsvp" data-aos="fade-up">
+      <p class="eyebrow">Xác nhận</p>
+      <h2 class="section__title">Bạn có đến chung vui không?</h2>
+      <form id="rsvp-form" class="form">
+        <label class="field">
+          <span>Tên của bạn</span>
+          <input name="name" type="text" required maxlength="80" placeholder="Ví dụ: Anh Hùng" />
+        </label>
+
+        <fieldset class="field field--radio">
+          <legend>Bạn sẽ đến chứ?</legend>
+          <label class="radio">
+            <input type="radio" name="attending" value="yes" required />
+            <span>🎉 Có chứ, không thể vắng!</span>
+          </label>
+          <label class="radio">
+            <input type="radio" name="attending" value="tentative" />
+            <span>🤔 Còn đang xem lịch</span>
+          </label>
+          <label class="radio">
+            <input type="radio" name="attending" value="no" />
+            <span>😢 Tiếc quá, mình bận mất rồi</span>
+          </label>
+        </fieldset>
+
+        <label class="field">
+          <span>Số người đi cùng (kể cả bạn)</span>
+          <input name="guests" type="number" min="0" max="10" value="1" />
+        </label>
+
+        <label class="field">
+          <span>Ghi chú (tuỳ chọn)</span>
+          <input name="note" type="text" maxlength="300" placeholder="Dị ứng, người đi cùng, v.v." />
+        </label>
+
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" />
+
+        <button type="submit" class="btn btn--primary">Gửi xác nhận ✦</button>
+        <p class="form__msg" id="rsvp-msg"></p>
+      </form>
+    </section>
+
+    <!-- ╔══ WISHES ══╗ -->
+    <section class="section section--wishes" data-aos="fade-up">
+      <p class="eyebrow">Sổ lưu bút</p>
+      <h2 class="section__title">Gửi lời chúc đến chúng mình</h2>
+      <p class="wishes__counter">💌 <span id="wishes-count">0</span> người đã gửi lời chúc</p>
+
+      <form id="wish-form" class="form">
+        <label class="field">
+          <span>Tên của bạn</span>
+          <input name="name" type="text" required maxlength="80" placeholder="Tên bạn" />
+        </label>
+        <label class="field">
+          <span>Lời chúc</span>
+          <textarea name="message" required maxlength="500" rows="4" placeholder="Chúc hai bạn..."></textarea>
+        </label>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" />
+        <button type="submit" class="btn btn--primary">Gửi lời chúc 💌</button>
+        <p class="form__msg" id="wish-msg"></p>
+      </form>
+
+      <div id="wishes-list" class="wishes-list"></div>
+    </section>
+
+    <!-- ╔══ FAQ ══╗ -->
+    <section class="section section--faq" data-aos="fade-up">
+      <p class="eyebrow">Hỏi & Đáp</p>
+      <h2 class="section__title">Câu hỏi thường gặp</h2>
+      <div class="faq">
+        <details class="faq__item">
+          <summary>🚗 Có chỗ đậu xe không?</summary>
+          <p>Có ạ! Trung tâm tiệc cưới có bãi đỗ xe miễn phí cho khoảng 50 ô tô và bãi xe máy rộng rãi.</p>
+        </details>
+        <details class="faq__item">
+          <summary>👗 Mặc gì cho phù hợp?</summary>
+          <p>Trang phục lịch sự, kín đáo. Nếu bạn muốn theo concept thì gam pastel hồng / be / xanh sage rất hợp ✨</p>
+        </details>
+        <details class="faq__item">
+          <summary>👶 Trẻ em có được tham dự không?</summary>
+          <p>Tất nhiên rồi! Chúng mình rất vui khi được chào đón cả gia đình của bạn.</p>
+        </details>
+        <details class="faq__item">
+          <summary>🎁 Mình muốn tặng quà thì sao?</summary>
+          <p>Sự hiện diện của bạn đã là món quà lớn. Nếu muốn gửi mừng cưới, bạn có thể quét mã QR ở phần Hộp Mừng Cưới phía trên.</p>
+        </details>
+        <details class="faq__item">
+          <summary>📷 Có chụp ảnh kỷ niệm không?</summary>
+          <p>Có một góc photo booth ngay lối vào — đừng quên ghé tạo dáng với chúng mình nha 💕</p>
+        </details>
+        <details class="faq__item">
+          <summary>🤝 Có cần xác nhận tham dự không?</summary>
+          <p>Có, bạn vui lòng xác nhận giúp chúng mình trước ngày <b>05/11/2026</b> ở form phía trên để chuẩn bị chu đáo nhé.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ╔══ FUN ══╗ -->
+    <section class="section section--fun" data-aos="fade-up">
+      <p class="eyebrow">Đố vui</p>
+      <h2 class="section__title">Đoán xem ai cầu hôn trước?</h2>
+      <div class="quiz">
+        <button class="btn btn--ghost" data-quiz="groom">Chú rể</button>
+        <button class="btn btn--ghost" data-quiz="bride">Cô dâu</button>
+        <button class="btn btn--ghost" data-quiz="both">Cả hai cùng lúc</button>
+      </div>
+      <p id="quiz-msg" class="quiz__msg"></p>
+      <p class="fun__hint">💡 Lắc điện thoại để xem điều bất ngờ nha 📱</p>
+    </section>
+
+    <!-- ╔══ THANK YOU LETTER ══╗ -->
+    <section class="section section--thanks" data-aos="fade-up">
+      <div class="thanks">
+        <p class="eyebrow">Lời cảm ơn</p>
+        <h2 class="section__title">Cảm ơn bạn,</h2>
+        <p class="thanks__body">
+          từ tận đáy lòng — vì đã có mặt trong hành trình của chúng mình, vì đã yêu thương,
+          vì đã dành thời gian đọc đến những dòng này. Sự hiện diện của bạn trong ngày đặc biệt
+          là điều mà chúng mình sẽ luôn ghi nhớ.
+        </p>
+        <p class="thanks__sig">— Toàn &amp; (Cô dâu) —</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Made with 💖 — Đức Toàn &amp; Cô Dâu · 2026</p>
+    </footer>
+  </main>
+
+  <!-- ╔══ QR Modal ══╗ -->
+  <div id="qr-modal" class="modal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__card">
+      <button class="modal__close" data-close aria-label="Đóng">✕</button>
+      <h3 id="qr-title">Mã QR</h3>
+      <img id="qr-img" alt="QR chuyển khoản" />
+      <p id="qr-info" class="qr__info"></p>
+      <button class="btn btn--ghost" id="copy-acc">Sao chép số tài khoản</button>
+    </div>
+  </div>
+
+  <!-- ╔══ CDN Libraries ══╗ -->
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/rellax@1.12.1/rellax.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.12.0/tsparticles.bundle.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
