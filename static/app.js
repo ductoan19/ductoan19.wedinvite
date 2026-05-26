@@ -453,12 +453,22 @@ function bindRunawayNo() {
 
   noLabel.style.transition = "transform 0.35s cubic-bezier(.34,1.56,.64,1)";
   noLabel.style.willChange = "transform";
-  // While dodging, lift the label above sibling sections so it doesn't get
-  // painted behind them when it overflows the RSVP section's bounds.
-  noLabel.style.position = "relative";
-  noLabel.style.zIndex = "20";
+
+  let isPinned = false;
+  function pinFixed() {
+    if (isPinned) return;
+    const r = noLabel.getBoundingClientRect();
+    noLabel.style.position = "fixed";
+    noLabel.style.left = r.left + "px";
+    noLabel.style.top = r.top + "px";
+    noLabel.style.width = r.width + "px";
+    noLabel.style.margin = "0";
+    noLabel.style.zIndex = "9999";
+    isPinned = true;
+  }
 
   function dodge(e) {
+    pinFixed();
     const rect = noLabel.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
@@ -494,7 +504,12 @@ function bindRunawayNo() {
   function settle() {
     noLabel.style.transform = "";
     noLabel.style.position = "";
+    noLabel.style.left = "";
+    noLabel.style.top = "";
+    noLabel.style.width = "";
+    noLabel.style.margin = "";
     noLabel.style.zIndex = "";
+    isPinned = false;
   }
 
   if (!isTouch) {
