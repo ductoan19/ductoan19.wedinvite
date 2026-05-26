@@ -14,13 +14,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Dancing+Script:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Quicksand:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Dancing+Script:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
 
   <!-- Hero image — high-priority so it paints fast -->
   <link rel="preload" as="image" href="/assets/hero.jpg" fetchpriority="high" />
 
   <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
   <link rel="stylesheet" href="/style.css" />
   <!-- Swiper CSS loaded only when the gallery is needed (after gate opens) -->
   <link id="swiper-css" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print" onload="this.media='all'" />
@@ -135,30 +134,13 @@
 
     <!-- ╔══ COUPLE ══╗ -->
     <section class="section couple" data-aos="fade-up">
-      <div class="ornament ornament--tl" aria-hidden="true">
-        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.2">
-          <path d="M5 5 Q 35 15 45 45 Q 55 75 85 85" />
-          <circle cx="20" cy="20" r="3" fill="currentColor"/>
-          <circle cx="38" cy="35" r="2" fill="currentColor"/>
-          <path d="M30 25 q 5 -8 12 -6 q -3 7 -12 6 z" fill="currentColor" opacity="0.7"/>
-          <path d="M55 50 q 6 -7 13 -4 q -3 7 -13 4 z" fill="currentColor" opacity="0.5"/>
-        </svg>
-      </div>
-      <div class="ornament ornament--br" aria-hidden="true">
-        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.2">
-          <path d="M5 5 Q 35 15 45 45 Q 55 75 85 85" />
-          <circle cx="20" cy="20" r="3" fill="currentColor"/>
-          <circle cx="38" cy="35" r="2" fill="currentColor"/>
-          <path d="M30 25 q 5 -8 12 -6 q -3 7 -12 6 z" fill="currentColor" opacity="0.7"/>
-        </svg>
-      </div>
       <div class="couple__card" data-aos="fade-right">
         <div class="couple__photo couple__photo--groom"></div>
         <p class="couple__role">Chú rể</p>
         <h3 class="couple__name">Nguyễn Đức Toàn</h3>
         <p class="couple__parents">Con ông: <b>Nguyễn Văn A</b><br />và bà: <b>Trần Thị B</b></p>
       </div>
-      <div class="couple__heart" data-aos="zoom-in" data-aos-delay="200">❦</div>
+      <div class="couple__heart">❦</div>
       <div class="couple__card" data-aos="fade-left">
         <div class="couple__photo couple__photo--bride"></div>
         <p class="couple__role">Cô dâu</p>
@@ -257,7 +239,7 @@
       <h2 class="section__title">Hai ngày trọng đại</h2>
 
       <div class="events">
-        <article class="event-card" data-aos="flip-left" data-aos-duration="900">
+        <article class="event-card" data-aos="fade-right">
           <p class="event-card__kind">Lễ Vu Quy</p>
           <p class="event-card__weekday">Thứ Bảy</p>
           <p class="event-card__day">14</p>
@@ -270,7 +252,7 @@
 
         <div class="events__divider" aria-hidden="true">❦</div>
 
-        <article class="event-card" data-aos="flip-right" data-aos-duration="900" data-aos-delay="200">
+        <article class="event-card" data-aos="fade-left">
           <p class="event-card__kind">Lễ Thành Hôn</p>
           <p class="event-card__weekday">Chủ Nhật</p>
           <p class="event-card__day">15</p>
@@ -449,35 +431,6 @@
 
     <!-- ╔══ THANK YOU LETTER ══╗ -->
     <section class="section section--thanks" data-aos="fade-up">
-      <div class="ornament ornament--tl" aria-hidden="true">
-        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.2">
-          <path d="M5 5 Q 35 15 45 45 Q 55 75 85 85"/>
-          <circle cx="20" cy="22" r="3" fill="currentColor"/>
-          <path d="M32 28 q 5 -8 12 -6 q -3 7 -12 6 z" fill="currentColor" opacity="0.7"/>
-          <path d="M55 52 q 6 -7 13 -4 q -3 7 -13 4 z" fill="currentColor" opacity="0.55"/>
-        </svg>
-      </div>
-      <div class="ornament ornament--tr" aria-hidden="true">
-        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.2">
-          <path d="M5 5 Q 35 15 45 45 Q 55 75 85 85"/>
-          <circle cx="20" cy="22" r="3" fill="currentColor"/>
-          <path d="M32 28 q 5 -8 12 -6 q -3 7 -12 6 z" fill="currentColor" opacity="0.7"/>
-        </svg>
-      </div>
-      <div class="ornament ornament--bl" aria-hidden="true">
-        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.2">
-          <path d="M5 5 Q 35 15 45 45 Q 55 75 85 85"/>
-          <circle cx="38" cy="38" r="2" fill="currentColor"/>
-          <path d="M55 52 q 6 -7 13 -4 q -3 7 -13 4 z" fill="currentColor" opacity="0.55"/>
-        </svg>
-      </div>
-      <div class="ornament ornament--br" aria-hidden="true">
-        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.2">
-          <path d="M5 5 Q 35 15 45 45 Q 55 75 85 85"/>
-          <circle cx="38" cy="38" r="2" fill="currentColor"/>
-          <path d="M32 28 q 5 -8 12 -6 q -3 7 -12 6 z" fill="currentColor" opacity="0.7"/>
-        </svg>
-      </div>
       <div class="thanks">
         <p class="eyebrow">Lời cảm ơn</p>
         <h2 class="section__title">Cảm ơn bạn,</h2>
