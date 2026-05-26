@@ -453,6 +453,10 @@ function bindRunawayNo() {
 
   noLabel.style.transition = "transform 0.35s cubic-bezier(.34,1.56,.64,1)";
   noLabel.style.willChange = "transform";
+  // While dodging, lift the label above sibling sections so it doesn't get
+  // painted behind them when it overflows the RSVP section's bounds.
+  noLabel.style.position = "relative";
+  noLabel.style.zIndex = "20";
 
   function dodge(e) {
     const rect = noLabel.getBoundingClientRect();
@@ -487,7 +491,11 @@ function bindRunawayNo() {
     const rot = (Math.random() - 0.5) * 20;
     noLabel.style.transform = `translate(${dx}px, ${dy}px) rotate(${rot}deg)`;
   }
-  function settle() { noLabel.style.transform = ""; }
+  function settle() {
+    noLabel.style.transform = "";
+    noLabel.style.position = "";
+    noLabel.style.zIndex = "";
+  }
 
   if (!isTouch) {
     noLabel.addEventListener("mouseenter", (e) => {
