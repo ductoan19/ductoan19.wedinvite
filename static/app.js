@@ -43,7 +43,7 @@ if (typeof window.requestIdleCallback !== "function") {
 
 // ===== Boot =====
 document.addEventListener("DOMContentLoaded", () => {
-  AOS.init({ duration: 800, once: true, offset: 60 });
+  AOS.init({ duration: 1000, once: true, offset: 80, easing: "ease-out-cubic" });
   bindGate();
   bindMusic();
   bindQR();
