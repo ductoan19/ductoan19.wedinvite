@@ -49,10 +49,7 @@ img { max-width: 100%; display: block; }
   padding: 4.5rem 1.5rem;
   text-align: center;
   position: relative;
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 700px;
 }
-.hero, .gate { content-visibility: visible; }
 
 .eyebrow {
   font-family: var(--font-display);
