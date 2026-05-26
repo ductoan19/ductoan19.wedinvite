@@ -19,8 +19,15 @@
     "wsl:docker:down": "wsl docker compose down --remove-orphans",
     "wsl:docker:logs": "wsl docker compose logs -f",
     "wsl:docker:rebuild": "wsl docker compose up -d --build --force-recreate --remove-orphans",
-    "wsl:docker:redeploy": "wsl docker compose down --remove-orphans && wsl docker compose up -d --build"
+    "wsl:docker:redeploy": "wsl docker compose down --remove-orphans && wsl docker compose up -d --build",
+
+    "smoke": "node tools/smoke.js",
+    "shoot": "node tools/screenshot.js",
+    "playwright:install": "playwright install chromium"
   },
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
 }

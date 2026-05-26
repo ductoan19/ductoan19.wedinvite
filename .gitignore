@@ -7,3 +7,7 @@ data/
 *.db
 .DS_Store
 *.local.*
+ref-shots/
+smoke-shots/
+shots/
+node_modules/
