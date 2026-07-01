@@ -126,20 +126,22 @@
 
     <!-- ╔══ EVENT CARD with mini calendar ══╗ -->
     <section class="section event">
-      <p class="event__title">TIỆC MỪNG LỄ THÀNH HÔN</p>
-      <p class="event__time">Vào Lúc 15h00</p>
+      <div class="event__info">
+        <p class="event__title">TIỆC MỪNG LỄ THÀNH HÔN</p>
+        <p class="event__time">Vào Lúc 15h00</p>
 
-      <div class="event__date-block">
-        <span class="event__day-label">Chủ Nhật</span>
-        <span class="event__day-num">21</span>
-        <span class="event__month">11 - 2026</span>
+        <div class="event__date-block">
+          <span class="event__day-label">Chủ Nhật</span>
+          <span class="event__day-num">21</span>
+          <span class="event__month">11 - 2026</span>
+        </div>
+        <p class="event__lunar">Ngày 06 tháng 10 năm Bính Ngọ</p>
+
+        <p class="event__venue-label">ĐỊA ĐIỂM TỔ CHỨC</p>
+        <p class="event__venue">Trung Tâm Tiệc Cưới ABC</p>
+        <p class="event__addr">123 Đường XYZ, Quận 1, Hà Nội</p>
+        <a class="event__map" href="https://maps.google.com/?q=ABC+wedding" target="_blank" rel="noopener">Xem chỉ đường</a>
       </div>
-      <p class="event__lunar">Ngày 06 tháng 10 năm Bính Ngọ</p>
-
-      <p class="event__venue-label">ĐỊA ĐIỂM TỔ CHỨC</p>
-      <p class="event__venue">Trung Tâm Tiệc Cưới ABC</p>
-      <p class="event__addr">123 Đường XYZ, Quận 1, Hà Nội</p>
-      <a class="event__map" href="https://maps.google.com/?q=ABC+wedding" target="_blank" rel="noopener">Xem chỉ đường</a>
 
       <div class="calendar" id="calendar" data-year="2026" data-month="11" data-target-day="15">
         <p class="calendar__head">Tháng 11 / 2026</p>
@@ -158,17 +160,19 @@
 
     <!-- ╔══ COUNTDOWN ══╗ -->
     <section class="section countdown-section">
-      <div class="countdown-section__heading">
-        <span>Wedding</span>
-        <span>Countdown</span>
+      <div class="countdown-section__left">
+        <div class="countdown-section__heading">
+          <span>Wedding</span>
+          <span>Countdown</span>
+        </div>
+        <div class="countdown" id="countdown" data-target="2026-11-15T17:00:00+07:00">
+          <div class="countdown__cell"><span class="countdown__num" data-unit="days">--</span><span class="countdown__label">Ngày</span></div>
+          <div class="countdown__cell"><span class="countdown__num" data-unit="hours">--</span><span class="countdown__label">Giờ</span></div>
+          <div class="countdown__cell"><span class="countdown__num" data-unit="minutes">--</span><span class="countdown__label">Phút</span></div>
+          <div class="countdown__cell"><span class="countdown__num" data-unit="seconds">--</span><span class="countdown__label">Giây</span></div>
+        </div>
+        <p class="countdown-section__tagline">Until we officially become Mr. &amp; Mrs.</p>
       </div>
-      <div class="countdown" id="countdown" data-target="2026-11-15T17:00:00+07:00">
-        <div class="countdown__cell"><span class="countdown__num" data-unit="days">--</span><span class="countdown__label">Ngày</span></div>
-        <div class="countdown__cell"><span class="countdown__num" data-unit="hours">--</span><span class="countdown__label">Giờ</span></div>
-        <div class="countdown__cell"><span class="countdown__num" data-unit="minutes">--</span><span class="countdown__label">Phút</span></div>
-        <div class="countdown__cell"><span class="countdown__num" data-unit="seconds">--</span><span class="countdown__label">Giây</span></div>
-      </div>
-      <p class="countdown-section__tagline">Until we officially become Mr. &amp; Mrs.</p>
       <div class="countdown-section__photo"></div>
     </section>
 

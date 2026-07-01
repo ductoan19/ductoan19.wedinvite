@@ -33,7 +33,9 @@ body {
   font-family: var(--font-sans);
   font-weight: 400;
   color: var(--ink);
-  background: var(--paper);
+  background-color: #fdf8f2;
+  background-image: radial-gradient(rgba(170,140,100,0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
@@ -140,7 +142,9 @@ img { max-width: 100%; display: block; }
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: var(--paper);
+  background-color: #fdf8f2;
+  background-image: radial-gradient(rgba(170,140,100,0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
   overflow: hidden;
   transition: opacity 0.9s ease, visibility 0.9s ease;
   display: flex;
@@ -1062,10 +1066,88 @@ img { max-width: 100%; display: block; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* === Wider viewports — keep mobile look but center the column === */
-@media (min-width: 720px) {
+/* =========================================================
+   RESPONSIVE — Tablet (≥768 px) + Desktop (≥1024 px)
+   ========================================================= */
+
+/* --- Tablet 768px+ --------------------------------------- */
+@media (min-width: 768px) {
   .section, .lethanhhon, .event, .countdown-section, .album {
-    max-width: 480px;
+    max-width: 600px;
   }
-  .thankyou { max-width: 600px; margin: 3rem auto 0; }
+  .thankyou { max-width: 700px; margin: 3rem auto 0; }
+
+  .names__photo { max-width: 440px; }
+  .names__pair  { max-width: 440px; }
+
+  /* Event: event info (left) + calendar (right) */
+  .event {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2.5rem;
+    text-align: left;
+    align-items: start;
+  }
+  .event .calendar { min-width: 200px; max-width: 224px; margin-top: 0.4rem; }
+
+  .album__pair { max-width: 540px; }
+  .album__big  { max-width: 540px; }
+
+  .form        { max-width: 520px; }
+  .faq         { max-width: 520px; }
+  .wishes-list { max-width: 520px; }
+}
+
+/* --- Desktop 1024px+ ------------------------------------- */
+@media (min-width: 1024px) {
+  body { padding: 3rem 0; }
+
+  /* Invitation as a centred paper card floating on the parchment surface */
+  .content {
+    max-width: 840px;
+    margin: 0 auto;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgba(180,150,110,0.14),
+      0 6px 32px rgba(31,58,46,0.09),
+      0 24px 80px rgba(31,58,46,0.05);
+  }
+  .content::before {
+    content: "";
+    display: block;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--green) 20%, var(--sage) 50%, var(--green) 80%, transparent);
+  }
+
+  .section, .lethanhhon, .event, .countdown-section, .album {
+    max-width: none;
+    padding-left: 5rem;
+    padding-right: 5rem;
+  }
+  .thankyou { max-width: none; }
+  .thankyou__photo { aspect-ratio: 16 / 9; }
+
+  /* Event: more room for the calendar */
+  .event .calendar { min-width: 240px; max-width: 260px; }
+
+  /* Countdown: text+timer (left) + photo (right) */
+  .countdown-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+  .countdown         { margin: 0 0 1.2rem; }
+  .countdown-section__tagline { margin: 0; }
+  .countdown-section__photo   { max-width: none; margin: 0; aspect-ratio: 3 / 4; }
+
+  .names__photo { max-width: 520px; }
+  .names__pair  { max-width: 520px; }
+
+  .album__pair { max-width: none; }
+  .album__big  { max-width: none; }
+
+  .form        { max-width: 620px; }
+  .faq         { max-width: 620px; }
+  .wishes-list { max-width: 620px; }
 }
