@@ -372,8 +372,14 @@ const wishToast = {
   wishes: [], order: [], index: 0,
   timer: null,
   paused: false, closed: false, started: false, gateOpen: false,
-  MAX: 3,
+  MAX: 3,          // desktop / tablet
+  MAX_MOBILE: 1,   // phones (<= 480px) show one at a time
   PUSH_EVERY: 3500,
+
+  maxVisible() {
+    const mobile = window.matchMedia("(max-width: 480px)").matches;
+    return mobile ? this.MAX_MOBILE : this.MAX;
+  },
 
   setWishes(arr) {
     this.wishes = (arr || []).slice();
@@ -407,10 +413,10 @@ const wishToast = {
     const w = this.wishes[this.order[this.index]];
     this.index = (this.index + 1) % this.order.length;
 
-    // Cap visible cards; evict the oldest before adding a new one.
-    const cap = Math.min(this.MAX, this.wishes.length);
-    const live = this.el.querySelectorAll(".wish-toast__card:not(.wish-toast__card--leaving)");
-    if (live.length >= cap) this.remove(live[0]);
+    // Cap visible cards; evict oldest ones until under cap before adding a new one.
+    const cap = Math.min(this.maxVisible(), this.wishes.length);
+    let live = this.el.querySelectorAll(".wish-toast__card:not(.wish-toast__card--leaving)");
+    for (let i = 0; live.length - i >= cap; i++) this.remove(live[i]);
 
     const card = this.makeCard(w);
     this.el.appendChild(card);
