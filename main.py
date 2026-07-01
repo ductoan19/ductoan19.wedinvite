@@ -18,6 +18,7 @@ DATA.mkdir(exist_ok=True)
 DB_PATH = DATA / "wedding.db"
 
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "change-me")
+print(f"[startup] ADMIN_KEY = {ADMIN_KEY}", flush=True)
 
 app = FastAPI(title="Wedding Invitation")
 
