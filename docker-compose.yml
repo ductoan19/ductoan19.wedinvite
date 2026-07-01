@@ -11,8 +11,9 @@ services:
     volumes:
       # Named volume — survives container removal, gone with `docker compose down -v`
       - wedding-data:/app/data
-      # Hot-swap photos without rebuilding the image (optional — remove for fully immutable deploy)
-      - ./static/assets:/app/static/assets:ro
+      # NOTE: assets are baked into the image (COPY static/ in Dockerfile). Do NOT bind-mount
+      # ./static/assets here — on the deploy host that path is empty and would hide the
+      # image's images (404). To swap photos: replace the files in git and push → CI rebuilds.
 
 volumes:
   wedding-data:
