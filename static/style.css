@@ -329,7 +329,7 @@ img { max-width: 100%; display: block; }
 .section--reveal { padding-top: 2rem; padding-bottom: 4rem; }
 .reveal__frame {
   position: relative;
-  max-width: 320px;
+  max-width: 80%;
   margin: 0 auto;
   background: var(--green);
   padding: 18px 18px 32px;
