@@ -423,7 +423,6 @@ img { max-width: 100%; display: block; }
   margin: 0 0 0.2rem;
   font-size: 0.95rem;
   color: var(--ink-soft);
-  display: grid;
   grid-template-columns: 32px 1fr;
 }
 .lethanhhon__bao {
