@@ -1156,24 +1156,24 @@ img { max-width: 100%; display: block; }
    BODY-COPY SIZE BUMP — larger readable text, headings untouched
    (Adjust the values here to fine-tune overall text size.)
    ========================================================= */
-body { font-size: 1.06rem; }
+body { font-size: 1.12rem; }
 
-.section__tagline        { font-size: 1.05rem; }
-.lethanhhon__parents p   { font-size: 1.05rem; }
-.event__addr             { font-size: 1.08rem; }
-.event__lunar            { font-size: 1.05rem; }
-.gift__text              { font-size: 1.05rem; }
-.album__tag              { font-size: 1.02rem; }
-.wishes__counter         { font-size: 1.08rem; }
-.wish__name              { font-size: 1.02rem; }
-.wish__msg               { font-size: 1.05rem; }
-.faq__item summary       { font-size: 1.05rem; }
-.faq__item p             { font-size: 1.05rem; }
+.section__tagline        { font-size: 1.15rem; }
+.lethanhhon__parents p   { font-size: 1.15rem; }
+.event__addr             { font-size: 1.18rem; }
+.event__lunar            { font-size: 1.15rem; }
+.gift__text              { font-size: 1.15rem; }
+.album__tag              { font-size: 1.12rem; }
+.wishes__counter         { font-size: 1.15rem; }
+.wish__name              { font-size: 1.1rem; }
+.wish__msg               { font-size: 1.15rem; }
+.faq__item summary       { font-size: 1.15rem; }
+.faq__item p             { font-size: 1.15rem; }
 .field input,
-.field textarea          { font-size: 1.08rem; }
-.field span, .field legend { font-size: 0.82rem; }
-.radio                   { font-size: 1.05rem; }
-.qr__info                { font-size: 1.05rem; }
-.wish-toast__msg         { font-size: 0.98rem; }
-.footer                  { font-size: 1rem; }
-.btn                     { font-size: 1rem; }
+.field textarea          { font-size: 1.18rem; }
+.field span, .field legend { font-size: 0.88rem; }
+.radio                   { font-size: 1.15rem; }
+.qr__info                { font-size: 1.15rem; }
+.wish-toast__msg         { font-size: 1.02rem; }
+.footer                  { font-size: 1.08rem; }
+.btn                     { font-size: 1.05rem; }
