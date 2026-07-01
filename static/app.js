@@ -2,8 +2,8 @@
 const BANK_INFO = {
   groom: {
     title: "Chú rể — Nguyễn Đức Toàn",
-    bank: "Vietcombank",
-    account: "0123456789",
+    bank: "TP bank",
+    account: "06105968801",
     qr: "/assets/qr-groom.png",
   },
   bride: {
