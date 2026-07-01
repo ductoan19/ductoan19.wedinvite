@@ -601,6 +601,7 @@ img { max-width: 100%; display: block; }
   gap: 2px;
   font-size: 0.9rem;
   color: var(--ink);
+  text-align: center;
 }
 .calendar__dow {
   font-weight: 600;
@@ -621,7 +622,11 @@ img { max-width: 100%; display: block; }
 .calendar__day--target::before {
   content: "";
   position: absolute;
-  inset: 2px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2em;
+  height: 2em;
   background: var(--green);
   border-radius: 50%;
   z-index: -1;
@@ -641,7 +646,7 @@ img { max-width: 100%; display: block; }
   font-style: italic;
   font-size: 2.6rem;
   color: var(--green);
-  line-height: 1;
+  line-height: 2;
 }
 .countdown-section__heading span:nth-child(2) {
   font-family: var(--font-script);
@@ -983,13 +988,16 @@ img { max-width: 100%; display: block; }
 .modal__card img { margin: 0 auto 1rem; max-width: 240px; }
 .qr__info { margin: 0 0 1rem; color: var(--ink-soft); white-space: pre-line; font-size: 0.95rem; }
 
-/* === Wish toast (floating cycle) === */
+/* === Wish toast (stack of up to 3, pushed one at a time) === */
 .wish-toast {
   position: fixed;
   bottom: 5rem;
   left: 1rem;
   z-index: 45;
   max-width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
   pointer-events: none;
 }
 .wish-toast[hidden] { display: none; }
@@ -1009,6 +1017,10 @@ img { max-width: 100%; display: block; }
 .wish-toast__card--show {
   opacity: 1;
   transform: translateX(0) scale(1);
+}
+.wish-toast__card--leaving {
+  opacity: 0;
+  transform: translateX(-24px) scale(0.9);
 }
 .wish-toast__head {
   font-family: var(--font-serif);

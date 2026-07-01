@@ -366,12 +366,14 @@ function bindQuiz() {
   });
 }
 
-// ===== Floating wish toast =====
+// ===== Floating wish toast — stack of up to MAX, pushed one at a time =====
 const wishToast = {
-  el: null, card: null, nameEl: null, msgEl: null,
+  el: null,
   wishes: [], order: [], index: 0,
-  timer: null, hideTimer: null,
+  timer: null,
   paused: false, closed: false, started: false, gateOpen: false,
+  MAX: 3,
+  PUSH_EVERY: 3500,
 
   setWishes(arr) {
     this.wishes = (arr || []).slice();
@@ -389,46 +391,69 @@ const wishToast = {
     if (!this.wishes.length) return;
     this.el = document.getElementById("wish-toast");
     if (!this.el) return;
-    this.card = this.el.querySelector(".wish-toast__card");
-    this.nameEl = this.el.querySelector(".wish-toast__name");
-    this.msgEl = this.el.querySelector(".wish-toast__msg");
     this.el.hidden = false;
     this.started = true;
     this.el.addEventListener("mouseenter", () => (this.paused = true));
     this.el.addEventListener("mouseleave", () => (this.paused = false));
-    this.next();
+    this.push();
   },
 
-  next() {
+  push() {
     if (this.closed || !this.wishes.length) return;
     if (this.paused) {
-      this.timer = setTimeout(() => this.next(), 800);
+      this.timer = setTimeout(() => this.push(), 800);
       return;
     }
     const w = this.wishes[this.order[this.index]];
     this.index = (this.index + 1) % this.order.length;
-    this.nameEl.textContent = w.name;
-    this.msgEl.textContent = w.message;
-    void this.card.offsetWidth;
-    this.card.classList.add("wish-toast__card--show");
-    this.hideTimer = setTimeout(() => {
-      this.card.classList.remove("wish-toast__card--show");
-      this.timer = setTimeout(() => this.next(), 1200);
-    }, 5500);
+
+    // Cap visible cards; evict the oldest before adding a new one.
+    const cap = Math.min(this.MAX, this.wishes.length);
+    const live = this.el.querySelectorAll(".wish-toast__card:not(.wish-toast__card--leaving)");
+    if (live.length >= cap) this.remove(live[0]);
+
+    const card = this.makeCard(w);
+    this.el.appendChild(card);
+    void card.offsetWidth; // force reflow so the transition plays
+    card.classList.add("wish-toast__card--show");
+
+    this.timer = setTimeout(() => this.push(), this.PUSH_EVERY);
   },
 
-  close() {
-    this.closed = true;
-    clearTimeout(this.timer);
-    clearTimeout(this.hideTimer);
-    if (this.el) this.el.hidden = true;
+  makeCard(w) {
+    const card = document.createElement("div");
+    card.className = "wish-toast__card";
+
+    const close = document.createElement("button");
+    close.className = "wish-toast__close";
+    close.setAttribute("aria-label", "Đóng");
+    close.textContent = "✕";
+    close.addEventListener("click", () => this.remove(card));
+
+    const head = document.createElement("p");
+    head.className = "wish-toast__head";
+    const nameEl = document.createElement("span");
+    nameEl.className = "wish-toast__name";
+    nameEl.textContent = w.name;
+    head.append("💌 ", nameEl);
+
+    const msg = document.createElement("p");
+    msg.className = "wish-toast__msg";
+    msg.textContent = w.message;
+
+    card.append(close, head, msg);
+    return card;
+  },
+
+  remove(card) {
+    if (!card || card.classList.contains("wish-toast__card--leaving")) return;
+    card.classList.remove("wish-toast__card--show");
+    card.classList.add("wish-toast__card--leaving");
+    setTimeout(() => card.remove(), 500);
   },
 };
 
-function bindWishToastClose() {
-  document.querySelector("#wish-toast .wish-toast__close")
-    ?.addEventListener("click", () => wishToast.close());
-}
+function bindWishToastClose() { /* per-card close is wired in makeCard() */ }
 
 // ===== Runaway "No" RSVP option =====
 function bindRunawayNo() {
