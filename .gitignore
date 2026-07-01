@@ -11,3 +11,4 @@ ref-shots/
 smoke-shots/
 shots/
 node_modules/
+*.csv

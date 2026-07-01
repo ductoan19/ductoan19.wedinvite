@@ -21,6 +21,8 @@
     "wsl:docker:rebuild": "wsl docker compose up -d --build --force-recreate --remove-orphans",
     "wsl:docker:redeploy": "wsl docker compose down --remove-orphans && wsl docker compose up -d --build",
 
+    "get:rsvp": "node tools/get-rsvp.js",
+    "get:wishes": "node tools/get-wishes.js",
     "smoke": "node tools/smoke.js",
     "shoot": "node tools/screenshot.js",
     "playwright:install": "playwright install chromium"
