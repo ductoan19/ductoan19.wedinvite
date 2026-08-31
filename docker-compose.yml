@@ -1,14 +1,21 @@
-# Production deployment. MSSQL already runs on the server, so this file builds
-# and runs only the app and points the connection string at that instance.
+# Production deployment, run by the Jenkins "wedding-invitation" job.
 #
-#   export ADMIN_KEY='...'
-#   export WEDDING_DB_CONNECTION='Server=host.docker.internal,1433;Database=Wedding;User Id=wedding_app;Password=...;TrustServerCertificate=True;Encrypt=True'
-#   docker compose build
-#   docker compose run --rm wedinvite migrate
-#   docker compose up -d --remove-orphans
+# Secrets are NOT in this file and NOT in git. They come from an env file that
+# lives in the Jenkins volume and is created once, by hand:
 #
-# cloudflared fronts this on congngan.ductoan.dev; the app strips the /wedding
-# path base itself, so there is no nginx in the path.
+#   /var/jenkins_home/wedinvite.env
+#       Admin__Key=...
+#       ConnectionStrings__Wedding=Server=mssql,1433;Database=Wedding;...
+#
+# MSSQL runs as a container on the external ductoan19_network, so the app joins
+# that network and reaches it as the host name "mssql" — no published port and
+# no host.docker.internal hop.
+#
+# Migrations are applied by the app at startup, so deploying is just:
+#   docker compose up -d --build
+#
+# cloudflared (token tunnel, ingress managed in the Cloudflare dashboard) fronts
+# 127.0.0.1:9999. The app strips its own path base, so there is no nginx.
 
 services:
   wedinvite:
@@ -18,12 +25,15 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:9999:8080"
+    env_file:
+      - path: ${WEDINVITE_ENV_FILE:-/var/jenkins_home/wedinvite.env}
+        required: true
     environment:
       ASPNETCORE_URLS: http://0.0.0.0:8080
       DOTNET_ENVIRONMENT: Production
-      # Whole connection string as one secret: it contains the password, so
-      # keeping it in a single credential means it is never assembled in the open.
-      ConnectionStrings__Wedding: ${WEDDING_DB_CONNECTION:?set WEDDING_DB_CONNECTION}
-      Admin__Key: ${ADMIN_KEY:?set ADMIN_KEY}
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+    networks:
+      - ductoan19_network
+
+networks:
+  ductoan19_network:
+    external: true

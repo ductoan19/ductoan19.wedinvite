@@ -26,9 +26,22 @@ if (await MaintenanceCommands.TryRunAsync(app, args))
     return;
 }
 
+// Migrations run here rather than in a separate deploy step, so that
+// `docker compose up -d --build` is the whole deployment. Database.MigrateAsync
+// also creates the database when it does not exist yet.
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    await scope.ServiceProvider.GetRequiredService<WeddingDbContext>().Database.MigrateAsync();
+}
+
 // Must run before anything that reads the path, routing included, so the
-// /wedding prefix cloudflared passes through is stripped exactly once.
-app.UsePathBase("/wedding");
+// prefix cloudflared passes through is stripped exactly once. Empty serves at
+// the host root instead.
+var pathBase = app.Configuration["App:PathBase"] ?? "/wedding";
+if (!string.IsNullOrWhiteSpace(pathBase))
+{
+    app.UsePathBase(pathBase);
+}
 
 // Must precede UseRateLimiter so the limiter partitions on the visitor's IP
 // rather than on cloudflared's loopback address.
@@ -62,11 +75,5 @@ app.MapControllerRoute(
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Invitation}/{action=Index}/{id?}");
-
-if (app.Environment.IsDevelopment())
-{
-    await using var scope = app.Services.CreateAsyncScope();
-    await scope.ServiceProvider.GetRequiredService<WeddingDbContext>().Database.MigrateAsync();
-}
 
 app.Run();
