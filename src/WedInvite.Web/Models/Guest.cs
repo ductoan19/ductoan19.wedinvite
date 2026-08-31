@@ -42,9 +42,11 @@ public sealed class Guest
     /// <summary>Cover page: always the primary name.</summary>
     public string FullAddress => Address(DisplayName);
 
-    /// <summary>Inside pages: the secondary name when set, otherwise the primary.</summary>
+    /// <summary>Inside pages: the secondary name verbatim when set — no salutation
+    /// prefix, because it is written as a complete form of address. Otherwise the
+    /// salutation and the primary name.</summary>
     public string DetailAddress =>
-        Address(string.IsNullOrWhiteSpace(DisplayName2) ? DisplayName : DisplayName2);
+        string.IsNullOrWhiteSpace(DisplayName2) ? FullAddress : DisplayName2;
 
     /// <summary>Inside pages: the secondary message when set, otherwise the primary.</summary>
     public string? DetailMessage =>

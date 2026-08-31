@@ -120,8 +120,10 @@ the project is MVC and not Blazor, whose diffing would fight every one of those.
 - **A guest has two names and two messages.** `DisplayName` / `PersonalMessage` are the
   primaries and are what the cover (gate) always shows. `DisplayName2` / `PersonalMessage2`
   are optional and are what the inside pages show, via `Guest.DetailAddress` and
-  `Guest.DetailMessage`, which fall back to the primaries when empty. Use the Detail
-  properties inside `<main>` and the primaries on the gate.
+  `Guest.DetailMessage`, which fall back to the primaries when empty. `DisplayName2` is
+  rendered **verbatim, without the salutation** — it is written as a complete form of
+  address; the fallback is `Salutation + DisplayName`. Use the Detail properties inside
+  `<main>` and the primaries on the gate.
 - **Guest slugs are opaque** (`SlugGenerator`, 8 chars from a 27-symbol vowel-free alphabet),
   never the primary key: sequential ids would let anyone enumerate the guest list and table
   assignments.
