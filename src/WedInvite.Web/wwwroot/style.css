@@ -909,7 +909,6 @@ img { max-width: 100%; display: block; }
 @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .wish__name { font-weight: 700; color: var(--green); margin: 0 0 0.2rem; font-size: 1.14rem; }
 .wish__msg { margin: 0; color: var(--ink); white-space: pre-wrap; word-wrap: break-word; font-size: 1.14rem; }
-.wish__time { font-size: 0.9rem; color: var(--ink-faint); margin-top: 0.3rem; }
 
 /* === FAQ === */
 .faq {
@@ -1201,9 +1200,9 @@ body { font-size: 1.68rem; }
 .faq__item summary       { font-size: 1.68rem; }
 .faq__item p             { font-size: 1.68rem; }
 .field input,
-.field textarea          { font-size: 1.68rem; }
-.field span, .field legend { font-size: 1.056rem; }
-.radio                   { font-size: 1.68rem; }
+.field textarea          { font-size: 1.4rem; }
+.field span, .field legend { font-size: 0.88rem; }
+.radio                   { font-size: 1.4rem; }
 .qr__info                { font-size: 1.68rem; }
 .wish-toast__msg         { font-size: 1.224rem; }
 .footer                  { font-size: 1.296rem; }
@@ -1778,8 +1777,7 @@ body { font-size: 1.68rem; }
 }
 
 .slide[data-slide-kind="text"] .faq__item summary,
-.slide[data-slide-kind="text"] .venues__side,
-.slide[data-slide-kind="text"] .field > span {
+.slide[data-slide-kind="text"] .venues__side {
   font-size: 1.2rem;
 }
 
