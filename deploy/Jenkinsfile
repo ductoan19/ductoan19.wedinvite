@@ -1,12 +1,13 @@
-// Deploys the wedding invitation to the server that already runs MSSQL.
+// OPTIONAL. Jenkins does not use this file unless the job is switched to
+// "Pipeline script from SCM" with Script Path = deploy/Jenkinsfile.
 //
-// Jenkins credentials required (Manage Jenkins -> Credentials -> Secret text):
-//   wedinvite-admin-key     the value for Admin__Key
-//   wedinvite-db-connection the full MSSQL connection string
+// The live job runs its own inline script (checkout, compose down, compose up
+// --build). This version exists for one reason: it builds the new image and
+// checks the migration BEFORE replacing the running container, so a deploy no
+// longer takes the site down for the length of the build.
 //
-// Every sh step is single-quoted so the shell expands the secrets. Using
-// double quotes would make Groovy interpolate them into the script body, which
-// Jenkins then prints to the build log.
+// No Jenkins credentials are needed. Secrets live in the env file that
+// docker-compose.yml reads: /var/jenkins_home/wedinvite.env
 
 pipeline {
     agent any
@@ -15,14 +16,9 @@ pipeline {
         githubPush()
     }
 
-    environment {
-        ADMIN_KEY             = credentials('wedinvite-admin-key')
-        WEDDING_DB_CONNECTION = credentials('wedinvite-db-connection')
-    }
-
     options {
         disableConcurrentBuilds()
-        timeout(time: 20, unit: 'MINUTES')
+        timeout(time: 30, unit: 'MINUTES')
     }
 
     stages {
@@ -40,15 +36,16 @@ pipeline {
 
         stage('Build Image') {
             steps {
+                // The old container keeps serving throughout this stage.
                 sh 'docker compose build'
             }
         }
 
         stage('Apply Migrations') {
             steps {
-                // The app only auto-migrates in Development, so production
-                // schema changes have to be applied here. Runs before the new
-                // container starts serving.
+                // The app also migrates at startup, so this is belt and braces:
+                // it fails the build on a bad migration before the swap, rather
+                // than leaving a crash-looping container.
                 sh 'docker compose run --rm wedinvite migrate'
             }
         }
@@ -62,13 +59,13 @@ pipeline {
         stage('Health Check') {
             steps {
                 sh '''
-                    for i in $(seq 1 30); do
+                    for i in $(seq 1 40); do
                         code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:9999/wedding/health || true)
                         if [ "$code" = "200" ]; then
                             echo "healthy"
                             exit 0
                         fi
-                        sleep 2
+                        sleep 3
                     done
                     echo "app did not become healthy"
                     docker compose logs --tail=80 wedinvite
