@@ -28,6 +28,21 @@ dotnet watch --project src/WedInvite.Web                      # with hot reload
 dotnet build                                                  # analyzers are warnings-clean; keep it that way
 ```
 
+`appsettings.Development.json` is git-ignored (it holds a local password), so a fresh
+clone has to create it before the app will start:
+
+```json
+{
+  "ConnectionStrings": {
+    "Wedding": "Server=127.0.0.1,14330;Database=Wedding;User Id=sa;Password=Local_Dev_P4ssw0rd!;TrustServerCertificate=True;Encrypt=False"
+  },
+  "Admin": { "Key": "dev-admin-key" }
+}
+```
+
+Without it the app fails at the startup migration, because `appsettings.json` ships an
+empty connection string on purpose.
+
 Maintenance runs through the app, not through side scripts:
 
 ```bash
