@@ -1233,10 +1233,10 @@ body { font-size: 1.4rem; }
 .gate__message {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 1rem;
-  line-height: 1.5;
+  font-size: clamp(1.12rem, 4.6vw, 1.32rem);
+  line-height: 1.45;
   color: var(--ink-soft);
-  max-width: 26rem;
+  max-width: 27rem;
   margin: 0 0 1.5rem;
   quotes: "\201C" "\201D" "\2018" "\2019";
   display: -webkit-box;
@@ -1275,10 +1275,11 @@ body { font-size: 1.4rem; }
 .names__personal {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 1.02rem;
+  font-size: clamp(1.15rem, 4.8vw, 1.38rem);
+  line-height: 1.55;
   color: var(--ink-soft);
-  max-width: 24rem;
-  margin: 0.3rem auto 0.8rem;
+  max-width: 25rem;
+  margin: 0.5rem auto 1rem;
   quotes: "\201C" "\201D" "\2018" "\2019";
 }
 
