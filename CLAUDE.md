@@ -97,9 +97,15 @@ Two rules keep it usable and are easy to break:
   and the wish wall are unreachable. Those two slides are *expected* to overflow; every
   other slide is tuned to fit at 390x844 and up (verified by measuring `scrollHeight`
   against `clientHeight` in a real browser).
-- **`.slide__inner` uses `align-items: stretch`, not `center`.** Centring collapses every
-  block whose size comes only from a background image — the portrait, the photo pair, the
-  album tiles. The old `.section` column width is restored by `.slide__inner > *`.
+- **Every slide's content lives in one `.slide__content` column**, which `.slide__inner`
+  centres as a single flex item. Do not go back to auto side margins on each child: any
+  base rule using a `margin` shorthand sets the sides to 0 and pins that element left,
+  which is invisible on a phone (the column is already full width) and obvious on a
+  desktop. That was the cause of the countdown, album caption and thank-you text all
+  drifting off-centre on PC only.
+- **The 768px and 1024px media queries are the old flat two-column layout.** They widen
+  sections and turn the countdown into a band; the deck neutralises them under
+  `.slide__inner`. Check both when touching desktop styles.
 
 Slides carry `data-slide-kind="text|media"`: text slides get a larger type scale, because
 without a photo they otherwise look empty. Photo panels are capped in `dvh` (not `vh`, which
