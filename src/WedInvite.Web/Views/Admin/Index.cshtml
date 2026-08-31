@@ -86,7 +86,7 @@
                     <td>@g.FullAddress</td>
                     <td>@(g.InvitedVenue == VenueSide.Bride ? "Nhà Gái" : "Nhà Trai")</td>
                     <td>@(g.InvitedAt is null ? "—" : $"{VietnameseDate.DayAndMonth(g.InvitedAt.Value)} {VietnameseDate.Time(g.InvitedAt.Value)}")</td>
-                    <td>@g.InvitedSeats</td>
+                    <td>@(g.InvitedSeats is null ? "—" : g.InvitedSeats.ToString())</td>
                     <td><span class="pill @cls">@label</span></td>
                     <td>@(r is null ? "" : r.Seats.ToString())</td>
                     <td>@r?.Note</td>

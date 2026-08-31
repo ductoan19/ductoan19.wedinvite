@@ -217,12 +217,12 @@ public sealed class GuestImportService(
         return new DateTimeOffset(parsed, VietnameseDate.IndochinaTime);
     }
 
-    private static int ParseSeats(string raw)
+    private static int? ParseSeats(string raw)
     {
         var value = raw.Trim();
         if (value.Length == 0)
         {
-            return 1;
+            return null;
         }
 
         if (!int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var seats)

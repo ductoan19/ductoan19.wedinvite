@@ -30,7 +30,7 @@ public sealed class GuestForm
     public VenueSide InvitedVenue { get; set; } = VenueSide.Groom;
 
     [Range(0, 20, ErrorMessage = "Số chỗ phải từ 0 đến 20.")]
-    public int InvitedSeats { get; set; } = 1;
+    public int? InvitedSeats { get; set; }
 
     [MaxLength(500, ErrorMessage = "Lời nhắn riêng hơi dài.")]
     public string? PersonalMessage { get; set; }

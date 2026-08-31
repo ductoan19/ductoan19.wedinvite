@@ -70,7 +70,7 @@
                             @($"{VietnameseDate.DayAndMonth(guest.InvitedAt.Value)} · {VietnameseDate.Time(guest.InvitedAt.Value)}")
                         }
                     </td>
-                    <td>@guest.InvitedSeats</td>
+                    <td>@(guest.InvitedSeats is null ? "—" : guest.InvitedSeats.ToString())</td>
                     <td>
                         @if (guest.Rsvp is null)
                         {

@@ -73,7 +73,7 @@ public sealed class AdminController(IAdminService admin) : Controller
                 g.DisplayName2 ?? string.Empty,
                 g.InvitedVenue.ToString(),
                 g.InvitedAt is null ? string.Empty : Local(g.InvitedAt.Value),
-                g.InvitedSeats.ToString(CultureInfo.InvariantCulture),
+                g.InvitedSeats?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
                 g.PersonalMessage ?? string.Empty,
                 g.PersonalMessage2 ?? string.Empty,
                 $"{root}/invitation/{g.Slug}",

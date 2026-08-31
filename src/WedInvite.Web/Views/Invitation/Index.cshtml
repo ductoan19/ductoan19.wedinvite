@@ -162,10 +162,6 @@
         ngày <strong>@VietnameseDate.FullDate(Model.PartyAt.Value)</strong>
         tại <strong>@Model.PartyVenue!.SideLabel</strong>
       </p>
-      @if (guest.InvitedSeats > 1)
-      {
-        <p class="invite-card__seats">Số chỗ dành cho bạn: <strong>@guest.InvitedSeats</strong></p>
-      }
     </section>
 }
 
@@ -321,7 +317,7 @@
         <label class="field">
           <span>Số Người Đi Cùng</span>
           <input name="Seats" type="number" min="0" max="20"
-                 value="@(Model.ExistingRsvp?.Seats ?? guest?.InvitedSeats ?? 1)" />
+                 value="@(Model.ExistingRsvp?.Seats ?? (guest?.InvitedSeats is > 0 ? guest.InvitedSeats : 1))" />
         </label>
         <label class="field">
           <span>Ghi Chú</span>

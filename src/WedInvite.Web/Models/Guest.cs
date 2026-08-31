@@ -25,7 +25,7 @@ public sealed class Guest
     public VenueSide InvitedVenue { get; set; } = VenueSide.Groom;
 
     [Range(0, 20)]
-    public int InvitedSeats { get; set; } = 1;
+    public int? InvitedSeats { get; set; }
 
     [MaxLength(500)]
     public string? PersonalMessage { get; set; }

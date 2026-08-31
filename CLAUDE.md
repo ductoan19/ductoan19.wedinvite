@@ -124,6 +124,11 @@ the project is MVC and not Blazor, whose diffing would fight every one of those.
   rendered **verbatim, without the salutation** — it is written as a complete form of
   address; the fallback is `Salutation + DisplayName`. Use the Detail properties inside
   `<main>` and the primaries on the gate.
+- **`Guest.InvitedSeats` is nullable with a store default of 0**, and is deliberately not
+  shown on the invitation — it exists for the couple's own planning. A blank cell on
+  import therefore lands as 0 (the database default applies on insert), while clearing the
+  field in the CRUD form writes NULL (an update sends the value). Admin lists render "—"
+  for NULL.
 - **Guest slugs are opaque** (`SlugGenerator`, 8 chars from a 27-symbol vowel-free alphabet),
   never the primary key: sequential ids would let anyone enumerate the guest list and table
   assignments.

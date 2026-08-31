@@ -95,7 +95,8 @@
         <div class="grid-2">
             <label class="field">
                 <span>Số chỗ</span>
-                <input asp-for="InvitedSeats" type="number" min="0" max="20" />
+                <input asp-for="InvitedSeats" type="number" min="0" max="20" placeholder="0" />
+                <em>Không hiện trên thiệp — chỉ để bạn theo dõi.</em>
                 <span asp-validation-for="InvitedSeats" class="field-error"></span>
             </label>
         </div>

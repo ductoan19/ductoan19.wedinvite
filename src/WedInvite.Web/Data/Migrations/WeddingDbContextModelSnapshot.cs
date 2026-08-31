@@ -66,8 +66,10 @@ namespace WedInvite.Web.Data.Migrations
                     b.Property<DateTimeOffset?>("InvitedAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<int>("InvitedSeats")
-                        .HasColumnType("int");
+                    b.Property<int?>("InvitedSeats")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
 
                     b.Property<string>("InvitedVenue")
                         .IsRequired()
