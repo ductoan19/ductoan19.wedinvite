@@ -1,0 +1,86 @@
+// Deploys the wedding invitation to the server that already runs MSSQL.
+//
+// Jenkins credentials required (Manage Jenkins -> Credentials -> Secret text):
+//   wedinvite-admin-key     the value for Admin__Key
+//   wedinvite-db-connection the full MSSQL connection string
+//
+// Every sh step is single-quoted so the shell expands the secrets. Using
+// double quotes would make Groovy interpolate them into the script body, which
+// Jenkins then prints to the build log.
+
+pipeline {
+    agent any
+
+    triggers {
+        githubPush()
+    }
+
+    environment {
+        ADMIN_KEY             = credentials('wedinvite-admin-key')
+        WEDDING_DB_CONNECTION = credentials('wedinvite-db-connection')
+    }
+
+    options {
+        disableConcurrentBuilds()
+        timeout(time: 20, unit: 'MINUTES')
+    }
+
+    stages {
+        stage('Checkout Code') {
+            steps {
+                checkout scmGit(
+                    branches: [[name: '*/master']],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/ductoan19/ductoan19.wedinvite.git',
+                        credentialsId: 'github-ductoan19'
+                    ]]
+                )
+            }
+        }
+
+        stage('Build Image') {
+            steps {
+                sh 'docker compose build'
+            }
+        }
+
+        stage('Apply Migrations') {
+            steps {
+                // The app only auto-migrates in Development, so production
+                // schema changes have to be applied here. Runs before the new
+                // container starts serving.
+                sh 'docker compose run --rm wedinvite migrate'
+            }
+        }
+
+        stage('Deploy App') {
+            steps {
+                sh 'docker compose up -d --remove-orphans'
+            }
+        }
+
+        stage('Health Check') {
+            steps {
+                sh '''
+                    for i in $(seq 1 30); do
+                        code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:9999/wedding/health || true)
+                        if [ "$code" = "200" ]; then
+                            echo "healthy"
+                            exit 0
+                        fi
+                        sleep 2
+                    done
+                    echo "app did not become healthy"
+                    docker compose logs --tail=80 wedinvite
+                    exit 1
+                '''
+            }
+        }
+    }
+
+    post {
+        always {
+            sh 'docker image prune -f'
+        }
+    }
+}

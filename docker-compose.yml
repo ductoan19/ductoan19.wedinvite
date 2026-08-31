@@ -4,7 +4,7 @@
 #   export ADMIN_KEY='...'
 #   export WEDDING_DB_CONNECTION='Server=host.docker.internal,1433;Database=Wedding;User Id=wedding_app;Password=...;TrustServerCertificate=True;Encrypt=True'
 #   docker compose build
-#   docker compose run --rm wedinvite dotnet WedInvite.Web.dll migrate
+#   docker compose run --rm wedinvite migrate
 #   docker compose up -d --remove-orphans
 #
 # cloudflared fronts this on congngan.ductoan.dev; the app strips the /wedding
