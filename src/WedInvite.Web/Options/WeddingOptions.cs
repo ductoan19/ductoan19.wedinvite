@@ -51,24 +51,17 @@ public sealed class WeddingOptions
 
     public IReadOnlyList<VenueOptions> AllVenues => [GroomVenue, BrideVenue];
 
-    /// <summary>People to ring for one side. Entries without a number are left out:
-    /// a contact row with no phone is not a contact.</summary>
-    public IReadOnlyList<ContactEntry> ContactsFor(VenueSide side)
-    {
-        var isGroom = side == VenueSide.Groom;
-        var parents = isGroom ? GroomParents : BrideParents;
-
-        ContactEntry[] candidates =
-        [
-            new(isGroom ? "Chú rể" : "Cô dâu", isGroom ? GroomName : BrideName,
-                isGroom ? GroomPhone : BridePhone),
-            new("Bố", parents.Father, parents.FatherPhone),
-            new("Mẹ", parents.Mother, parents.MotherPhone),
-        ];
-
-        return [.. candidates.Where(static c =>
-            !string.IsNullOrWhiteSpace(c.Name) && !string.IsNullOrWhiteSpace(c.Phone))];
-    }
+    /// <summary>Entries without a number are left out: a contact row with no phone
+    /// is not a contact.</summary>
+    public IReadOnlyList<ContactEntry> Contacts =>
+    [
+        .. new ContactEntry[]
+        {
+            new("Chú rể", GroomName, GroomPhone),
+            new("Cô dâu", BrideName, BridePhone),
+        }.Where(static c =>
+            !string.IsNullOrWhiteSpace(c.Name) && !string.IsNullOrWhiteSpace(c.Phone)),
+    ];
 
     public IEnumerable<DateTime> InviteSlotTimes =>
         InviteSlots
@@ -91,11 +84,7 @@ public sealed class ParentsOptions
 {
     public string Father { get; set; } = string.Empty;
 
-    public string FatherPhone { get; set; } = string.Empty;
-
     public string Mother { get; set; } = string.Empty;
-
-    public string MotherPhone { get; set; } = string.Empty;
 }
 
 public sealed record ContactEntry(string Role, string Name, string Phone)
