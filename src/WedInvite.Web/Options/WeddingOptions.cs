@@ -38,6 +38,8 @@ public sealed class WeddingOptions
 
     public string QuizAnswer { get; set; } = "groom";
 
+    public string QuizAnswer2 { get; set; } = "bride";
+
     public IReadOnlyList<string> Salutations { get; set; } = [];
 
     // Empty by default: configuration binding appends to a pre-populated

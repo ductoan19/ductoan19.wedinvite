@@ -84,6 +84,27 @@ upserts) while anonymous responses from the general invitation accumulate freely
 The countdown, the mini calendar and the event card all derive from `CeremonyAt`, so they
 cannot drift apart the way the old hardcoded values did.
 
+**The invitation is a slide deck, not a scrolling page.** `<main>` holds `.deck` (fixed,
+`overflow:hidden`) wrapping `.deck__track`, which is translated by whole viewport heights.
+`deck` in `app.js` owns it: one wheel notch, one swipe or one arrow key moves exactly one
+slide. Slides are numbered `data-slide="1..16"` (15 without the personalised slide) and the
+counter reads its total from the DOM, never a constant.
+
+Two rules keep it usable and are easy to break:
+
+- **A slide taller than the viewport scrolls its own content first.** `deck.canScrollInner()`
+  checks the active `.slide__inner` and only advances at the edge. Without it the RSVP form
+  and the wish wall are unreachable. Those two slides are *expected* to overflow; every
+  other slide is tuned to fit at 390x844 and up (verified by measuring `scrollHeight`
+  against `clientHeight` in a real browser).
+- **`.slide__inner` uses `align-items: stretch`, not `center`.** Centring collapses every
+  block whose size comes only from a background image — the portrait, the photo pair, the
+  album tiles. The old `.section` column width is restored by `.slide__inner > *`.
+
+Slides carry `data-slide-kind="text|media"`: text slides get a larger type scale, because
+without a photo they otherwise look empty. Photo panels are capped in `dvh` (not `vh`, which
+is wrong on mobile) with tighter caps under `@media (max-height: 820px)`.
+
 **Frontend is the original hand-written HTML/CSS/JS, preserved.** `wwwroot/app.js` keeps the
 envelope gate, audio, countdown, calendar, petal rain, cursor trail, the runaway "No" radio
 and the floating wish toast. It owns the DOM outright after first paint — this is the reason

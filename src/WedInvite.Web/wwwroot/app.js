@@ -1,10 +1,3 @@
-// ===== Config =====
-const QUIZ_REPLY = {
-  groom: "Đúng rồi! Chú rể đã quỳ gối cầu hôn 💍",
-  bride: "Sai mất rồi 😆 thử lại nhé!",
-  both: "Gần đúng rồi đó 😄",
-};
-
 // ===== Boot =====
 document.addEventListener("DOMContentLoaded", () => {
   bindEnvelope();
@@ -14,12 +7,183 @@ document.addEventListener("DOMContentLoaded", () => {
   bindWishes();
   wishToast.setWishes(readWishesFromDom());
   bindQuiz();
+  bindTabs();
   bindCursorTrail();
   initCountdown();
   bindRunawayNo();
   bindWishToastClose();
   buildCalendar();
+  deck.init();
 });
+
+
+// ===== Deck =====
+// The invitation is a stack of full-screen slides. One wheel notch, one swipe or
+// one arrow key moves exactly one slide. A slide taller than the viewport scrolls
+// its own content first and only advances once that content is at the edge —
+// without that, the RSVP form and the wish wall would be unreachable.
+const deck = {
+  el: null, track: null, hud: null, hint: null,
+  slides: [], index: 0, locked: false,
+  wheelAcc: 0, touchY: null, touchAt: 0,
+  TRANSITION: 520,
+  WHEEL_THRESHOLD: 28,
+  SWIPE_THRESHOLD: 45,
+  EDGE_SLACK: 2,
+
+  init() {
+    this.el = document.getElementById("deck");
+    if (!this.el) return;
+
+    this.track = document.getElementById("deck-track");
+    this.hud = document.getElementById("deck-hud");
+    this.hint = document.getElementById("deck-hint");
+    this.slides = Array.from(this.track.querySelectorAll(".slide"));
+    if (!this.slides.length) return;
+
+    const total = document.getElementById("deck-total");
+    if (total) total.textContent = String(this.slides.length);
+
+    this.slides.forEach((slide) => this.markOverflow(slide));
+    window.addEventListener("resize", () => {
+      this.slides.forEach((slide) => this.markOverflow(slide));
+      this.apply(false);
+    });
+
+    this.el.addEventListener("wheel", (e) => this.onWheel(e), { passive: false });
+    this.el.addEventListener("touchstart", (e) => this.onTouchStart(e), { passive: true });
+    this.el.addEventListener("touchend", (e) => this.onTouchEnd(e), { passive: true });
+    document.addEventListener("keydown", (e) => this.onKey(e));
+    if (this.hint) this.hint.addEventListener("click", () => this.go(this.index + 1));
+
+    this.apply(false);
+  },
+
+  /// A centred flex column clips its own overflow, so anything taller than the
+  /// slide is switched to top-aligned and allowed to scroll.
+  markOverflow(slide) {
+    const inner = slide.querySelector(".slide__inner");
+    if (!inner) return;
+    inner.classList.remove("slide__inner--top");
+    if (inner.scrollHeight > inner.clientHeight + 1) {
+      inner.classList.add("slide__inner--top");
+    }
+  },
+
+  remeasure() {
+    this.slides.forEach((slide) => this.markOverflow(slide));
+  },
+
+  inner(index = this.index) {
+    return this.slides[index]?.querySelector(".slide__inner") ?? null;
+  },
+
+  /// True when the active slide can still scroll itself in this direction.
+  canScrollInner(direction) {
+    const inner = this.inner();
+    if (!inner) return false;
+    const room = inner.scrollHeight - inner.clientHeight;
+    if (room <= this.EDGE_SLACK) return false;
+    return direction > 0
+      ? inner.scrollTop < room - this.EDGE_SLACK
+      : inner.scrollTop > this.EDGE_SLACK;
+  },
+
+  go(index) {
+    const next = Math.max(0, Math.min(this.slides.length - 1, index));
+    if (next === this.index || this.locked) return;
+
+    this.index = next;
+    this.locked = true;
+    this.apply(true);
+
+    setTimeout(() => {
+      this.locked = false;
+      this.wheelAcc = 0;
+    }, this.TRANSITION);
+  },
+
+  apply(animate) {
+    if (!animate) this.track.style.transition = "none";
+    this.track.style.transform = `translate3d(0, ${-this.index * 100}%, 0)`;
+    if (!animate) {
+      void this.track.offsetWidth;
+      this.track.style.transition = "";
+    }
+
+    const inner = this.inner();
+    if (inner) inner.scrollTop = 0;
+
+    const current = document.getElementById("deck-current");
+    if (current) current.textContent = String(this.index + 1);
+
+    const bar = document.getElementById("deck-progress");
+    if (bar) bar.style.width = `${((this.index + 1) / this.slides.length) * 100}%`;
+
+    this.slides.forEach((slide, i) => {
+      slide.classList.toggle("slide--active", i === this.index);
+      slide.setAttribute("aria-hidden", i === this.index ? "false" : "true");
+    });
+
+    if (this.hint) {
+      this.hint.classList.toggle("deck__hint--show", this.index < this.slides.length - 1);
+      this.hint.classList.toggle("deck__hint--first", this.index === 0);
+    }
+  },
+
+  onWheel(e) {
+    const direction = e.deltaY > 0 ? 1 : -1;
+    if (this.canScrollInner(direction)) return;   // let the slide scroll itself
+
+    e.preventDefault();
+    if (this.locked) return;
+
+    this.wheelAcc += e.deltaY;
+    if (Math.abs(this.wheelAcc) < this.WHEEL_THRESHOLD) return;
+
+    this.wheelAcc = 0;
+    this.go(this.index + direction);
+  },
+
+  onTouchStart(e) {
+    this.touchY = e.touches[0].clientY;
+    this.touchAt = performance.now();
+  },
+
+  onTouchEnd(e) {
+    if (this.touchY === null) return;
+    const delta = this.touchY - e.changedTouches[0].clientY;
+    this.touchY = null;
+
+    if (Math.abs(delta) < this.SWIPE_THRESHOLD) return;
+    if (performance.now() - this.touchAt > 900) return;
+
+    const direction = delta > 0 ? 1 : -1;
+    if (this.canScrollInner(direction)) return;
+    this.go(this.index + direction);
+  },
+
+  onKey(e) {
+    if (this.el.offsetParent === null) return;
+
+    const tag = e.target?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+    const map = {
+      ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1,
+      " ": 1, Home: "first", End: "last",
+    };
+    const action = map[e.key];
+    if (action === undefined) return;
+
+    if (action === "first") { e.preventDefault(); this.go(0); return; }
+    if (action === "last") { e.preventDefault(); this.go(this.slides.length - 1); return; }
+    if (this.canScrollInner(action)) return;
+
+    e.preventDefault();
+    this.go(this.index + action);
+  },
+};
 
 // ===== Envelope gate (taps to break the seal and open) =====
 function bindEnvelope() {
@@ -47,10 +211,9 @@ function bindEnvelope() {
         musicBtn.classList.add("music-toggle--playing");
       }).catch(() => {});
 
-      // Scroll to the reveal section so the visitor sees the portrait first
       requestAnimationFrame(() => {
-        const reveal = document.querySelector(".section--reveal");
-        if (reveal) reveal.scrollIntoView({ behavior: "smooth", block: "start" });
+        deck.slides.forEach((slide) => deck.markOverflow(slide));
+        deck.apply(false);
       });
 
       // Boot the wish toast cycle after a delay
@@ -273,20 +436,54 @@ function readWishesFromDom() {
   }));
 }
 
-// ===== Quiz =====
-function bindQuiz() {
-  const msg = document.getElementById("quiz-msg");
-  const answer = document.querySelector(".quiz")?.dataset.quizAnswer;
-  document.querySelectorAll("[data-quiz]").forEach((b) => {
-    b.addEventListener("click", () => {
-      const choice = b.dataset.quiz;
-      msg.textContent = QUIZ_REPLY[choice] || "";
-      if (choice === answer && typeof confetti === "function") {
-        confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 } });
+// ===== Tabs =====
+function bindTabs() {
+  document.querySelectorAll("[data-tabs]").forEach((group) => {
+    const tabs = Array.from(group.querySelectorAll("[data-tab]"));
+    const panels = Array.from(group.querySelectorAll("[data-panel]"));
+
+    function select(key) {
+      for (const tab of tabs) {
+        const on = tab.dataset.tab === key;
+        tab.classList.toggle("tabs__tab--active", on);
+        tab.setAttribute("aria-selected", on ? "true" : "false");
       }
+      for (const panel of panels) {
+        panel.hidden = panel.dataset.panel !== key;
+      }
+      deck.remeasure();
+    }
+
+    for (const tab of tabs) {
+      tab.addEventListener("click", () => select(tab.dataset.tab));
+    }
+  });
+}
+
+// ===== Quiz =====
+// Each .quiz block carries its own answer and replies, so questions can be
+// added in the view without touching this file.
+function bindQuiz() {
+  document.querySelectorAll(".quiz").forEach((quiz) => {
+    const msg = quiz.parentElement?.querySelector(".quiz__msg");
+    const answer = quiz.dataset.quizAnswer;
+
+    quiz.querySelectorAll("[data-quiz]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const right = button.dataset.quiz === answer;
+        if (msg) {
+          msg.textContent = right ? quiz.dataset.quizCorrect : quiz.dataset.quizWrong;
+          msg.classList.toggle("quiz__msg--ok", right);
+        }
+        if (right && typeof confetti === "function") {
+          confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 } });
+        }
+      });
     });
   });
 }
+
+
 
 // ===== Floating wish toast — stack of up to MAX, pushed one at a time =====
 const wishToast = {
