@@ -135,10 +135,10 @@
       <p class="names__invite">Trân Trọng Kính Mời</p>
       @if (Model.IsPersonalised)
       {
-        <p class="names__guest">@guest!.FullAddress</p>
-        @if (!string.IsNullOrWhiteSpace(guest.PersonalMessage))
+        <p class="names__guest">@guest!.DetailAddress</p>
+        @if (!string.IsNullOrWhiteSpace(guest.DetailMessage))
         {
-          <p class="names__personal">@guest.PersonalMessage</p>
+          <p class="names__personal">@guest.DetailMessage</p>
         }
       }
       <div class="names__pair">
@@ -154,7 +154,7 @@
       <p class="eyebrow">Riêng Dành Cho Bạn</p>
       <h2 class="section__title">Trân Trọng Kính Mời</h2>
       <div class="rule"></div>
-      <p class="invite-card__guest">@guest!.FullAddress</p>
+      <p class="invite-card__guest">@guest!.DetailAddress</p>
       <p class="invite-card__line">
         Đến dự tiệc mừng vào lúc
         <strong>@VietnameseDate.Time(Model.PartyAt!.Value)</strong>,

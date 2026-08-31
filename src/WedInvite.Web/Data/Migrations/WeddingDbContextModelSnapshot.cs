@@ -59,6 +59,10 @@ namespace WedInvite.Web.Data.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
 
+                    b.Property<string>("DisplayName2")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
                     b.Property<DateTimeOffset?>("InvitedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -73,6 +77,10 @@ namespace WedInvite.Web.Data.Migrations
                         .HasDefaultValue("Groom");
 
                     b.Property<string>("PersonalMessage")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("PersonalMessage2")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 

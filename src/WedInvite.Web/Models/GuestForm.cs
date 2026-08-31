@@ -17,6 +17,9 @@ public sealed class GuestForm
     [MaxLength(40, ErrorMessage = "Cách gọi hơi dài.")]
     public string? Salutation { get; set; }
 
+    [MaxLength(120, ErrorMessage = "Tên phụ hơi dài.")]
+    public string? DisplayName2 { get; set; }
+
     [Required(ErrorMessage = "Vui lòng nhập tên khách.")]
     [MaxLength(120, ErrorMessage = "Tên hơi dài.")]
     public string DisplayName { get; set; } = string.Empty;
@@ -32,6 +35,9 @@ public sealed class GuestForm
     [MaxLength(500, ErrorMessage = "Lời nhắn riêng hơi dài.")]
     public string? PersonalMessage { get; set; }
 
+    [MaxLength(500, ErrorMessage = "Lời nhắn phụ hơi dài.")]
+    public string? PersonalMessage2 { get; set; }
+
     public bool IsNew => Id is null;
 
     public static GuestForm FromGuest(Guest guest) => new()
@@ -39,6 +45,7 @@ public sealed class GuestForm
         Id = guest.Id,
         Slug = guest.Slug,
         Salutation = guest.Salutation,
+        DisplayName2 = guest.DisplayName2,
         DisplayName = guest.DisplayName,
         InvitedAt = guest.InvitedAt is null
             ? null
@@ -46,5 +53,6 @@ public sealed class GuestForm
         InvitedVenue = guest.InvitedVenue,
         InvitedSeats = guest.InvitedSeats,
         PersonalMessage = guest.PersonalMessage,
+        PersonalMessage2 = guest.PersonalMessage2,
     };
 }

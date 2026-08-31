@@ -14,7 +14,9 @@ public sealed class GuestConfiguration : IEntityTypeConfiguration<Guest>
         builder.Property(g => g.Slug).HasMaxLength(32).IsUnicode(false);
         builder.Property(g => g.DisplayName).HasMaxLength(120);
         builder.Property(g => g.Salutation).HasMaxLength(40);
+        builder.Property(g => g.DisplayName2).HasMaxLength(120);
         builder.Property(g => g.PersonalMessage).HasMaxLength(500);
+        builder.Property(g => g.PersonalMessage2).HasMaxLength(500);
         builder.Property(g => g.InvitedVenue)
             .HasConversion<string>()
             .HasMaxLength(10)

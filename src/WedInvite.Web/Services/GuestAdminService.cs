@@ -78,9 +78,11 @@ public sealed class GuestAdminService(WeddingDbContext db, TimeProvider clock) :
     {
         guest.Salutation = Trimmed(form.Salutation);
         guest.DisplayName = form.DisplayName.Trim();
+        guest.DisplayName2 = Trimmed(form.DisplayName2);
         guest.InvitedSeats = form.InvitedSeats;
         guest.InvitedVenue = form.InvitedVenue;
         guest.PersonalMessage = Trimmed(form.PersonalMessage);
+        guest.PersonalMessage2 = Trimmed(form.PersonalMessage2);
         guest.InvitedAt = form.InvitedAt is null
             ? null
             : new DateTimeOffset(form.InvitedAt.Value, VietnameseDate.IndochinaTime);

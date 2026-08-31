@@ -117,6 +117,11 @@ the project is MVC and not Blazor, whose diffing would fight every one of those.
 - **Data Protection keys live in MSSQL**, not on disk — the systemd unit runs
   `ProtectSystem=strict` with no writable paths, and an in-memory key ring would invalidate
   every antiforgery token on restart.
+- **A guest has two names and two messages.** `DisplayName` / `PersonalMessage` are the
+  primaries and are what the cover (gate) always shows. `DisplayName2` / `PersonalMessage2`
+  are optional and are what the inside pages show, via `Guest.DetailAddress` and
+  `Guest.DetailMessage`, which fall back to the primaries when empty. Use the Detail
+  properties inside `<main>` and the primaries on the gate.
 - **Guest slugs are opaque** (`SlugGenerator`, 8 chars from a 27-symbol vowel-free alphabet),
   never the primary key: sequential ids would let anyone enumerate the guest list and table
   assignments.

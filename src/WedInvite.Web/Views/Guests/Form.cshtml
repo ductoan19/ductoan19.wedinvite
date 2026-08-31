@@ -40,9 +40,17 @@
             <label class="field">
                 <span>Tên khách *</span>
                 <input asp-for="DisplayName" required placeholder="Hùng Phan" />
+                <em>Dùng cho trang bìa.</em>
                 <span asp-validation-for="DisplayName" class="field-error"></span>
             </label>
         </div>
+
+        <label class="field">
+            <span>Tên khách (phụ)</span>
+            <input asp-for="DisplayName2" placeholder="Nguyễn Phan Hùng" />
+            <em>Hiện ở trang trong. Để trống thì dùng lại tên chính.</em>
+            <span asp-validation-for="DisplayName2" class="field-error"></span>
+        </label>
 
         <datalist id="salutation-options">
             @foreach (var salutation in wedding.Salutations)
@@ -96,7 +104,16 @@
             <span>Lời nhắn riêng</span>
             <textarea asp-for="PersonalMessage" rows="3"
                       placeholder="Một câu dành riêng cho khách này…"></textarea>
+            <em>Dùng cho trang bìa.</em>
             <span asp-validation-for="PersonalMessage" class="field-error"></span>
+        </label>
+
+        <label class="field">
+            <span>Lời nhắn riêng (phụ)</span>
+            <textarea asp-for="PersonalMessage2" rows="3"
+                      placeholder="Lời nhắn dài hơn cho trang trong…"></textarea>
+            <em>Hiện ở trang trong. Để trống thì dùng lại lời nhắn chính.</em>
+            <span asp-validation-for="PersonalMessage2" class="field-error"></span>
         </label>
 
         @if (!Model.IsNew)

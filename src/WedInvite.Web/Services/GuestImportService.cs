@@ -19,7 +19,7 @@ public sealed class GuestImportService(
     private const string SheetLookup = "Lookup";
 
     private static readonly string[] Headers =
-        ["slug", "salutation", "name", "venue", "invited_at", "seats", "message"];
+        ["slug", "salutation", "name", "name2", "venue", "invited_at", "seats", "message", "message2"];
 
     private static readonly string[] InvitedAtFormats =
     [
@@ -117,7 +117,9 @@ public sealed class GuestImportService(
         }
 
         var salutation = Nullable(Value(cells, columns, "salutation"));
+        var name2 = Nullable(Value(cells, columns, "name2"));
         var message = Nullable(Value(cells, columns, "message"));
+        var message2 = Nullable(Value(cells, columns, "message2"));
         var venue = ParseVenue(Value(cells, columns, "venue"));
         var invitedAt = ParseInvitedAt(Value(cells, columns, "invited_at"));
         var seats = ParseSeats(Value(cells, columns, "seats"));
@@ -143,8 +145,10 @@ public sealed class GuestImportService(
         row.Slug = guest.Slug;
 
         guest.DisplayName = name.Trim();
+        guest.DisplayName2 = name2;
         guest.Salutation = salutation;
         guest.PersonalMessage = message;
+        guest.PersonalMessage2 = message2;
         guest.InvitedVenue = venue;
         guest.InvitedAt = invitedAt;
         guest.InvitedSeats = seats;
@@ -322,23 +326,25 @@ public sealed class GuestImportService(
         // Dropdowns sourced from the Lookup sheet. Excel shows these as a
         // picker, which is what keeps invited_at values parseable on import.
         Dropdown(sheet.Range(2, 2, LastRow, 2), lookup.Range(2, 4, salutationCount + 1, 4));
-        Dropdown(sheet.Range(2, 4, LastRow, 4), lookup.Range(2, 6, 3, 6));
-        Dropdown(sheet.Range(2, 5, LastRow, 5), lookup.Range(2, 1, slotCount + 1, 1));
+        Dropdown(sheet.Range(2, 5, LastRow, 5), lookup.Range(2, 6, 3, 6));
+        Dropdown(sheet.Range(2, 6, LastRow, 6), lookup.Range(2, 1, slotCount + 1, 1));
 
-        var seats = sheet.Range(2, 6, LastRow, 6).CreateDataValidation();
+        var seats = sheet.Range(2, 7, LastRow, 7).CreateDataValidation();
         seats.WholeNumber.Between(0, 20);
         seats.ErrorTitle = "Số chỗ";
         seats.ErrorMessage = "Nhập số nguyên từ 0 đến 20.";
 
         sheet.Column(1).Width = 18;
         sheet.Column(2).Width = 12;
-        sheet.Column(3).Width = 28;
-        sheet.Column(4).Width = 10;
-        sheet.Column(5).Width = 18;
-        sheet.Column(6).Width = 8;
-        sheet.Column(7).Width = 46;
-        sheet.Range(2, 1, LastRow, 7).Style.Alignment.SetWrapText(false);
-        sheet.Column(5).Style.NumberFormat.SetFormat("@");
+        sheet.Column(3).Width = 26;
+        sheet.Column(4).Width = 26;
+        sheet.Column(5).Width = 10;
+        sheet.Column(6).Width = 18;
+        sheet.Column(7).Width = 8;
+        sheet.Column(8).Width = 42;
+        sheet.Column(9).Width = 42;
+        sheet.Range(2, 1, LastRow, 9).Style.Alignment.SetWrapText(false);
+        sheet.Column(6).Style.NumberFormat.SetFormat("@");
 
         AddInstructions(sheet);
     }
@@ -357,14 +363,17 @@ public sealed class GuestImportService(
 
     private static void AddInstructions(IXLWorksheet sheet)
     {
-        var notes = sheet.Cell("I1");
+        var notes = sheet.Cell("K1");
         notes.SetValue("Hướng dẫn");
         notes.Style.Font.SetBold();
 
         var lines = new[]
         {
             "• slug = mã mời. Để trống -> hệ thống tự sinh. Có sẵn -> cập nhật khách đó.",
-            "• name là bắt buộc. salutation / venue / invited_at chọn từ danh sách.",
+            "• name là bắt buộc và hiện ở trang bìa. name2 hiện ở trang trong.",
+            "• message hiện ở trang bìa, message2 hiện ở trang trong.",
+            "• Để trống name2 / message2 thì trang trong dùng lại name / message.",
+            "• salutation / venue / invited_at chọn từ danh sách.",
             "• invited_at để trống nếu chưa xếp suất.",
             "• seats: 0-20. message: lời nhắn riêng, có thể để trống.",
             "• Lưu lại bằng: File > Save As > CSV UTF-8 (Comma delimited).",
@@ -373,9 +382,9 @@ public sealed class GuestImportService(
 
         for (var i = 0; i < lines.Length; i++)
         {
-            sheet.Cell(i + 2, 9).SetValue(lines[i]);
+            sheet.Cell(i + 2, 11).SetValue(lines[i]);
         }
 
-        sheet.Column(9).Width = 78;
+        sheet.Column(11).Width = 78;
     }
 }

@@ -56,7 +56,7 @@
             @foreach (var guest in Model)
             {
                 var link = $"{root}/invitation/{guest.Slug}";
-                <tr data-search="@($"{guest.FullAddress} {guest.Slug}".ToLowerInvariant())">
+                <tr data-search="@($"{guest.FullAddress} {guest.DisplayName2} {guest.Slug}".ToLowerInvariant())">
                     <td>@guest.FullAddress</td>
                     <td><code>@guest.Slug</code></td>
                     <td>@(guest.InvitedVenue == VenueSide.Bride ? "Nhà Gái" : "Nhà Trai")</td>
