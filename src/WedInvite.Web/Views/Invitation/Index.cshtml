@@ -396,6 +396,63 @@
       </div>
     </section>
 
+    <!-- ╔══ LIÊN HỆ — two tabs, one per family ══╗ -->
+    <section class="section">
+      <p class="eyebrow">Cần Hỗ Trợ?</p>
+      <h2 class="section__title">Liên Hệ</h2>
+      <div class="rule"></div>
+
+      <div class="contact" id="contact">
+        <div class="contact__tabs" role="tablist" aria-label="Liên hệ hai nhà">
+          @{
+              var sides = new[]
+              {
+                  (Key: "groom", Side: VenueSide.Groom, Label: w.GroomVenue.SideLabel),
+                  (Key: "bride", Side: VenueSide.Bride, Label: w.BrideVenue.SideLabel),
+              };
+          }
+          @foreach (var (key, _, label) in sides)
+          {
+            var first = key == "groom";
+            <button type="button"
+                    class="contact__tab@(first ? " contact__tab--active" : "")"
+                    role="tab"
+                    id="contact-tab-@key"
+                    aria-controls="contact-panel-@key"
+                    aria-selected="@(first ? "true" : "false")"
+                    data-contact-tab="@key">@(string.IsNullOrWhiteSpace(label) ? (first ? "Nhà Trai" : "Nhà Gái") : label)</button>
+          }
+        </div>
+
+        @foreach (var (key, side, _) in sides)
+        {
+          var contacts = w.ContactsFor(side);
+          <div class="contact__panel"
+               role="tabpanel"
+               id="contact-panel-@key"
+               aria-labelledby="contact-tab-@key"
+               data-contact-panel="@key"
+               hidden="@(key != "groom")">
+            @if (contacts.Count == 0)
+            {
+              <p class="contact__empty">Đang cập nhật số liên hệ.</p>
+            }
+            else
+            {
+              @foreach (var contact in contacts)
+              {
+                <div class="contact__row">
+                  <span class="contact__role">@contact.Role</span>
+                  <span class="contact__name">@contact.Name</span>
+                  <a class="contact__phone" href="@contact.TelHref">@contact.Phone</a>
+                </div>
+              }
+            }
+          </div>
+        }
+      </div>
+    </section>
+
     <!-- ╔══ FUN ══╗ -->
     <section class="section">
       <p class="eyebrow">Đố Vui</p>

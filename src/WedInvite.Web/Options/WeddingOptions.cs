@@ -8,7 +8,11 @@ public sealed class WeddingOptions
 
     public string GroomName { get; set; } = "Đức Toàn";
 
+    public string GroomPhone { get; set; } = string.Empty;
+
     public string BrideName { get; set; } = "Công Ngân";
+
+    public string BridePhone { get; set; } = string.Empty;
 
     public DateTimeOffset CeremonyAt { get; set; } =
         new(2026, 11, 22, 11, 0, 0, TimeSpan.FromHours(7));
@@ -47,6 +51,25 @@ public sealed class WeddingOptions
 
     public IReadOnlyList<VenueOptions> AllVenues => [GroomVenue, BrideVenue];
 
+    /// <summary>People to ring for one side. Entries without a number are left out:
+    /// a contact row with no phone is not a contact.</summary>
+    public IReadOnlyList<ContactEntry> ContactsFor(VenueSide side)
+    {
+        var isGroom = side == VenueSide.Groom;
+        var parents = isGroom ? GroomParents : BrideParents;
+
+        ContactEntry[] candidates =
+        [
+            new(isGroom ? "Chú rể" : "Cô dâu", isGroom ? GroomName : BrideName,
+                isGroom ? GroomPhone : BridePhone),
+            new("Bố", parents.Father, parents.FatherPhone),
+            new("Mẹ", parents.Mother, parents.MotherPhone),
+        ];
+
+        return [.. candidates.Where(static c =>
+            !string.IsNullOrWhiteSpace(c.Name) && !string.IsNullOrWhiteSpace(c.Phone))];
+    }
+
     public IEnumerable<DateTime> InviteSlotTimes =>
         InviteSlots
             .OrderBy(slot => slot.Date)
@@ -68,7 +91,18 @@ public sealed class ParentsOptions
 {
     public string Father { get; set; } = string.Empty;
 
+    public string FatherPhone { get; set; } = string.Empty;
+
     public string Mother { get; set; } = string.Empty;
+
+    public string MotherPhone { get; set; } = string.Empty;
+}
+
+public sealed record ContactEntry(string Role, string Name, string Phone)
+{
+    /// <summary>tel: hrefs must not contain spaces or separators.</summary>
+    public string TelHref =>
+        "tel:" + new string([.. Phone.Where(static c => char.IsDigit(c) || c == '+')]);
 }
 
 public sealed class VenueOptions

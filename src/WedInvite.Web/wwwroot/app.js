@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
   bindWishes();
   wishToast.setWishes(readWishesFromDom());
   bindQuiz();
+  bindContactTabs();
   bindCursorTrail();
   initCountdown();
   bindRunawayNo();
@@ -286,6 +287,30 @@ function bindQuiz() {
       }
     });
   });
+}
+
+// ===== Liên hệ tabs =====
+function bindContactTabs() {
+  const root = document.getElementById("contact");
+  if (!root) return;
+
+  const tabs = Array.from(root.querySelectorAll("[data-contact-tab]"));
+  const panels = Array.from(root.querySelectorAll("[data-contact-panel]"));
+
+  function select(key) {
+    for (const tab of tabs) {
+      const on = tab.dataset.contactTab === key;
+      tab.classList.toggle("contact__tab--active", on);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+    }
+    for (const panel of panels) {
+      panel.hidden = panel.dataset.contactPanel !== key;
+    }
+  }
+
+  for (const tab of tabs) {
+    tab.addEventListener("click", () => select(tab.dataset.contactTab));
+  }
 }
 
 // ===== Floating wish toast — stack of up to MAX, pushed one at a time =====
