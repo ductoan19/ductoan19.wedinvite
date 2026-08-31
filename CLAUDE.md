@@ -104,3 +104,28 @@ the project is MVC and not Blazor, whose diffing would fight every one of those.
 - `src/WedInvite.Web/Options/WeddingOptions.cs` — the re-skinning surface.
 - `deploy/wedding.service`, `deploy/cloudflared-ingress.yml` — production templates.
 - `infra/docker-compose.dev.yml` — local MSSQL only; the root compose file is deployment.
+- `deploy/Jenkinsfile` — reference pipeline (explicit migrate + health check). The live
+  Jenkins job uses its own inline script; see below.
+
+## Deployment reality (server `hn`)
+
+- **Live at `https://congngan.ductoan.dev/wedding`.** `wedding.ductoan.dev` has no DNS record.
+- Everything runs as containers on one host: `wedinvite` (this app, `127.0.0.1:9999->8080`),
+  `mssql`, `jenkins` (`:11000`), `keycloak`, `dbgate`.
+- The app joins the external `ductoan19_network` and reaches the database as host name
+  `mssql`, so no port needs publishing for it.
+- **Secrets live at `/var/jenkins_home/wedinvite.env`** inside the Jenkins volume, holding
+  `Admin__Key` and `ConnectionStrings__Wedding`. Compose reads it via `env_file`. It is
+  deliberately outside the workspace: Jenkins re-clones into
+  `/var/jenkins_home/workspace/wedding-invitation`, so a `.env` there would be wiped.
+- Database `Wedding`, login `wedding_app` (db_owner on that database only, not `sa`).
+- **Migrations run at app startup**, so the Jenkins job needs no migrate step and
+  `docker compose up -d --build` is the whole deployment.
+- The Jenkins job `wedding-invitation` is triggered by GitHub push and runs
+  `docker compose down` then `up -d --build`. That means a few minutes of downtime per
+  deploy, because the container is removed before the new image is built. `deploy/Jenkinsfile`
+  builds first and only then swaps, if you ever move the job to it.
+- **Jenkins auth is Keycloak OIDC**, so its REST API rejects the SSO password — it needs an
+  API token. Reading job config and logs via `docker exec jenkins ...` works without auth.
+- cloudflared is a **token tunnel**; ingress rules are in the Cloudflare dashboard, not on
+  disk, so hostname/port mapping cannot be changed from the server.
