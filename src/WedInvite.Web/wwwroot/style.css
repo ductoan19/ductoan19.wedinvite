@@ -2022,3 +2022,53 @@ body { font-size: 1.68rem; }
 .slide__inner {
   min-width: 0;
 }
+
+/* =========================================================
+   GATE — scale the whole cover with the viewport height
+   The gate is a fixed, overflow:hidden flex column. Its items default to
+   flex-shrink: 1, so on a short screen the envelope (which gets its height from
+   aspect-ratio) and the personal message were compressed to a few pixels while
+   the large decorative type kept its full size. Every element is now capped in
+   dvh as well as rem, so the composition shrinks together, and nothing shrinks
+   below its natural size.
+   ========================================================= */
+.gate {
+  padding: min(2rem, 2dvh) 1rem;
+}
+
+.gate > * {
+  flex: 0 0 auto;
+}
+
+.gate__thiep { font-size: min(2rem, 4.5dvh); }
+
+.gate__moi {
+  font-size: min(3.4rem, 8dvh);
+  margin: 0.2rem 0 min(1.2rem, 1.6dvh);
+}
+
+.gate__double {
+  font-size: min(8rem, 15dvh);
+  margin: min(0.4rem, 0.6dvh) 0 min(2rem, 2.4dvh);
+}
+
+.gate__guest { margin-bottom: min(1.4rem, 2dvh); }
+.gate__guest-label { font-size: min(0.82rem, 2dvh); }
+.gate__guest-name { font-size: min(clamp(2.4rem, 11vw, 3.6rem), 6.5dvh); }
+
+.gate__message { font-size: min(clamp(1.12rem, 4.6vw, 1.32rem), 2.6dvh); }
+
+.envelope { width: min(82vw, 340px, 36dvh); }
+
+.gate__hint {
+  margin-top: min(1.4rem, 2dvh);
+  font-size: min(1.02rem, 2.2dvh);
+}
+
+.leaf { width: min(140px, 20dvh); }
+
+/* The seal is a fixed 78px disc on a 7:5 envelope; keep it proportional. */
+.seal {
+  width: min(78px, 8.2dvh);
+  height: min(78px, 8.2dvh);
+}
