@@ -1,14 +1,22 @@
-__pycache__/
-*.pyc
-.venv/
-venv/
-data/
+# .NET
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+.vs/
+
+# Rider / VS Code
+.idea/
+.vscode/
+
+# Local secrets and overrides
+appsettings.*.local.json
+appsettings.Development.json
+infra/.env
 .env
-*.db
-.DS_Store
-*.local.*
-ref-shots/
+
+# Test output
 smoke-shots/
-shots/
-node_modules/
-*.csv
+TestResults/

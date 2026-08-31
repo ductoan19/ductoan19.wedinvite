@@ -1,0 +1,102 @@
+@model IReadOnlyList<Guest>
+@using WedInvite.Web.Infrastructure
+@{
+    ViewData["Title"] = "Khách mời";
+    var key = Context.Request.Query["key"].ToString();
+    var root = $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.PathBase}";
+}
+
+@section Head {
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="stylesheet" href="~/admin.css" />
+}
+
+<div class="wrap">
+    <h1>Khách mời (@Model.Count)</h1>
+    <p class="crumbs"><a asp-controller="Admin" asp-action="Index" asp-route-key="@key">← Tổng quan</a></p>
+
+    @if (TempData["Saved"] is string saved)
+    {
+        <p class="flash">@saved</p>
+    }
+
+    <div class="actions">
+        <a class="btn" asp-action="Create" asp-route-key="@key">+ Thêm khách mời</a>
+        <a class="btn btn--ghost" asp-controller="Admin" asp-action="GuestsCsv" asp-route-key="@key">Tải guests.csv</a>
+    </div>
+
+    <div class="scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Khách</th><th>Mã mời</th><th>Nơi mời</th><th>Giờ mời</th><th>Chỗ</th>
+                    <th>Phản hồi</th><th>Link mời</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var guest in Model)
+            {
+                var link = $"{root}/invitation/{guest.Slug}";
+                <tr>
+                    <td>@guest.FullAddress</td>
+                    <td><code>@guest.Slug</code></td>
+                    <td>@(guest.InvitedVenue == VenueSide.Bride ? "Nhà Gái" : "Nhà Trai")</td>
+                    <td>
+                        @if (guest.InvitedAt is null)
+                        {
+                            <span class="pill pill--none">chưa đặt</span>
+                        }
+                        else
+                        {
+                            @($"{VietnameseDate.DayAndMonth(guest.InvitedAt.Value)} · {VietnameseDate.Time(guest.InvitedAt.Value)}")
+                        }
+                    </td>
+                    <td>@guest.InvitedSeats</td>
+                    <td>
+                        @if (guest.Rsvp is null)
+                        {
+                            <span class="pill pill--none">chưa trả lời</span>
+                        }
+                        else
+                        {
+                            var cls = guest.Rsvp.Attending switch
+                            {
+                                AttendanceStatus.Yes => "pill--yes",
+                                AttendanceStatus.Tentative => "pill--tentative",
+                                _ => "pill--no",
+                            };
+                            var label = guest.Rsvp.Attending switch
+                            {
+                                AttendanceStatus.Yes => $"sẽ đến ({guest.Rsvp.Seats})",
+                                AttendanceStatus.Tentative => "chưa chắc",
+                                _ => "không đến",
+                            };
+                            <span class="pill @cls">@label</span>
+                        }
+                    </td>
+                    <td><button type="button" class="btn btn--ghost btn--sm" data-copy="@link">Sao chép</button></td>
+                    <td>
+                        <div class="row-actions">
+                            <a class="btn btn--ghost btn--sm" asp-action="Edit" asp-route-id="@guest.Id" asp-route-key="@key">Sửa</a>
+                            <form method="post" asp-action="Delete" asp-route-id="@guest.Id" asp-route-key="@key"
+                                  data-confirm="Xoá @guest.FullAddress?">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn--danger btn--sm">Xoá</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <p class="table-note">Chưa có khách mời nào. Bấm “Thêm khách mời” để bắt đầu.</p>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/admin.js"></script>
+}

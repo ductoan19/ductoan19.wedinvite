@@ -1,23 +1,41 @@
+# /etc/systemd/system/wedding.service
+#
+#   sudo systemctl daemon-reload && sudo systemctl enable --now wedding
+#   journalctl -u wedding -f
+#
+# No nginx. Kestrel binds loopback only; cloudflared is the sole way in.
+
 [Unit]
-Description=Wedding Invitation (FastAPI)
+Description=Wedding Invitation (ASP.NET Core)
 After=network.target
 
 [Service]
-Type=simple
+Type=notify
 User=www-data
 Group=www-data
 WorkingDirectory=/var/www/wedding
-Environment="ADMIN_KEY=CHANGE-ME-TO-A-LONG-RANDOM-STRING"
-ExecStart=/var/www/wedding/.venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000 --workers 1
+
+Environment=DOTNET_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://127.0.0.1:8080
+# __ maps to a config-section colon: ConnectionStrings:Wedding, Admin:Key
+Environment="ConnectionStrings__Wedding=Server=127.0.0.1,1433;Database=Wedding;User Id=wedding_app;Password=CHANGE-ME;TrustServerCertificate=True;Encrypt=True"
+Environment="Admin__Key=CHANGE-ME-TO-A-LONG-RANDOM-STRING"
+
+ExecStart=/var/www/wedding/WedInvite.Web
 Restart=always
 RestartSec=3
 
-# Hardening
+# Hardening. Nothing on disk needs writing: EF holds the data and
+# Data Protection keys live in MSSQL, so the whole tree can stay read-only.
 NoNewPrivileges=true
 PrivateTmp=true
-ProtectSystem=full
+ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/www/wedding/data
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=true
+LockPersonality=true
 
 [Install]
 WantedBy=multi-user.target

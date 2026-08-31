@@ -1,0 +1,122 @@
+@model AdminViewModel
+@using WedInvite.Web.Infrastructure
+@{
+    ViewData["Title"] = "Wedding — quản trị";
+    var key = Context.Request.Query["key"].ToString();
+    string Csv(string action) => Url.Action(action, "Admin", new { key })!;
+}
+
+@section Head {
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="stylesheet" href="~/admin.css" />
+}
+
+<div class="wrap">
+    <h1>@Model.Guests.Count khách mời · @Model.Replied phản hồi</h1>
+    <p class="crumbs">Tổng quan</p>
+
+    @if (TempData["Saved"] is string saved)
+    {
+        <p class="flash">@saved</p>
+    }
+
+    <div class="tiles">
+        <div class="tile"><b>@Model.ExpectedHeads</b><span>Số người dự kiến</span></div>
+        <div class="tile"><b>@Model.Yes</b><span>Sẽ đến</span></div>
+        <div class="tile"><b>@Model.Tentative</b><span>Chưa chắc</span></div>
+        <div class="tile"><b>@Model.No</b><span>Không đến</span></div>
+        <div class="tile"><b>@Model.AwaitingReply</b><span>Chưa trả lời</span></div>
+        <div class="tile"><b>@Model.WishCount</b><span>Lời chúc@(Model.HiddenWishCount > 0 ? $" ({Model.HiddenWishCount} ẩn)" : "")</span></div>
+    </div>
+
+    @if (Model.Guests.Count > 0)
+    {
+        <p class="table-note" style="margin-top:0">Các suất mời:</p>
+        <div class="tiles">
+        @foreach (var sitting in Model.Sittings)
+        {
+            <div class="tile">
+                <b>@sitting.Count()</b>
+                <span>
+                    @(sitting.Key.Venue == VenueSide.Bride ? "Nhà Gái" : "Nhà Trai")
+                    @(sitting.Key.At is null
+                        ? " · chưa đặt giờ"
+                        : $" · {VietnameseDate.DayAndMonth(sitting.Key.At.Value)} {VietnameseDate.Time(sitting.Key.At.Value)}")
+                </span>
+            </div>
+        }
+        </div>
+    }
+
+    <div class="actions">
+        <a class="btn" asp-controller="Guests" asp-action="Index" asp-route-key="@key">Quản lý khách mời</a>
+        <a class="btn btn--ghost" href="@Csv("GuestsCsv")">guests.csv</a>
+        <a class="btn btn--ghost" href="@Csv("RsvpCsv")">rsvp.csv</a>
+        <a class="btn btn--ghost" href="@Csv("WishesCsv")">wishes.csv</a>
+    </div>
+
+    <div class="scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Slug</th><th>Khách</th><th>Nơi mời</th><th>Giờ mời</th>
+                    <th>Chỗ</th><th>Phản hồi</th><th>Đi cùng</th><th>Ghi chú</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var g in Model.Guests)
+            {
+                var r = g.Rsvp;
+                var cls = r?.Attending switch
+                {
+                    AttendanceStatus.Yes => "pill--yes",
+                    AttendanceStatus.Tentative => "pill--tentative",
+                    AttendanceStatus.No => "pill--no",
+                    _ => "pill--none",
+                };
+                var label = r?.Attending switch
+                {
+                    AttendanceStatus.Yes => "Sẽ đến",
+                    AttendanceStatus.Tentative => "Chưa chắc",
+                    AttendanceStatus.No => "Không đến",
+                    _ => "Chưa trả lời",
+                };
+                <tr>
+                    <td><code>@g.Slug</code></td>
+                    <td>@g.FullAddress</td>
+                    <td>@(g.InvitedVenue == VenueSide.Bride ? "Nhà Gái" : "Nhà Trai")</td>
+                    <td>@(g.InvitedAt is null ? "—" : $"{VietnameseDate.DayAndMonth(g.InvitedAt.Value)} {VietnameseDate.Time(g.InvitedAt.Value)}")</td>
+                    <td>@g.InvitedSeats</td>
+                    <td><span class="pill @cls">@label</span></td>
+                    <td>@(r is null ? "" : r.Seats.ToString())</td>
+                    <td>@r?.Note</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.AnonymousRsvps.Count > 0)
+    {
+        <p class="table-note">
+            @Model.AnonymousRsvps.Count phản hồi từ thiệp chung (/wedding, không kèm mã khách):
+        </p>
+        <div class="scroll">
+            <table>
+                <thead><tr><th>Tên</th><th>Phản hồi</th><th>Đi cùng</th><th>Ghi chú</th><th>Lúc</th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.AnonymousRsvps)
+                {
+                    <tr>
+                        <td>@r.Name</td>
+                        <td>@r.Attending</td>
+                        <td>@r.Seats</td>
+                        <td>@r.Note</td>
+                        <td>@VietnameseDate.Local(r.CreatedAt).ToString("dd/MM HH:mm")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

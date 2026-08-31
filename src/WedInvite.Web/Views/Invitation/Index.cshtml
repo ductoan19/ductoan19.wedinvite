@@ -1,0 +1,443 @@
+@model InvitationViewModel
+@using WedInvite.Web.Infrastructure
+@{
+    var w = Model.Wedding;
+    var guest = Model.Guest;
+    ViewData["Title"] = $"{w.CoupleNames} — Thiệp Cưới";
+
+    var ogDescription = Model.IsPersonalised
+        ? $"Trân trọng kính mời {guest!.FullAddress} đến chung vui cùng chúng tôi trong ngày trọng đại."
+        : "Trân trọng kính mời quý khách đến chung vui cùng chúng tôi trong ngày trọng đại.";
+}
+
+@section Head {
+    <meta name="description" content="@ogDescription" />
+    <meta property="og:title" content="Thiệp Cưới — @w.CoupleNames" />
+    <meta property="og:description" content="@ogDescription" />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#1f3a2e" />
+    @if (Model.IsPersonalised)
+    {
+        <meta name="robots" content="noindex, nofollow" />
+    }
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Cormorant+SC:wght@400;500;600;700&family=Pinyon+Script&family=Quicksand:wght@400;500;600;700&family=Noto+Serif+SC:wght@700;900&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
+
+    <link rel="preload" as="image" href="~/assets/hero.jpg" fetchpriority="high" />
+    <link rel="stylesheet" href="~/style.css" />
+}
+
+  <!-- ╔══ COVER / GATE ══╗ -->
+  <div id="gate" class="gate">
+    <!-- sage leaf ornaments in corners -->
+    <svg class="leaf leaf--tl" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g fill="#b8c9a8" opacity="0.85">
+        <path d="M30,170 Q40,90 110,40 Q130,30 140,40 Q120,70 70,120 Q50,150 30,170 Z"/>
+        <path d="M50,150 Q70,90 130,60" fill="none" stroke="#7d9a6a" stroke-width="1.2" opacity="0.6"/>
+        <ellipse cx="80" cy="100" rx="18" ry="8" transform="rotate(-30 80 100)" fill="#94b07a" opacity="0.85"/>
+        <ellipse cx="100" cy="80" rx="22" ry="9" transform="rotate(-35 100 80)" fill="#a0bb86" opacity="0.85"/>
+        <ellipse cx="55" cy="130" rx="16" ry="7" transform="rotate(-25 55 130)" fill="#94b07a" opacity="0.8"/>
+      </g>
+    </svg>
+    <svg class="leaf leaf--tr" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g fill="#b8c9a8" opacity="0.85">
+        <path d="M30,170 Q40,90 110,40 Q130,30 140,40 Q120,70 70,120 Q50,150 30,170 Z"/>
+        <ellipse cx="80" cy="100" rx="18" ry="8" transform="rotate(-30 80 100)" fill="#94b07a" opacity="0.85"/>
+        <ellipse cx="100" cy="80" rx="22" ry="9" transform="rotate(-35 100 80)" fill="#a0bb86" opacity="0.85"/>
+      </g>
+    </svg>
+
+    <p class="gate__thiep">THIỆP</p>
+    <p class="gate__moi">Mời Cưới</p>
+    <p class="gate__double">囍</p>
+
+    @if (Model.IsPersonalised)
+    {
+      <p class="gate__guest">
+        <span class="gate__guest-label">Kính mời</span>
+        <span class="gate__guest-name">@guest!.FullAddress</span>
+      </p>
+      @if (!string.IsNullOrWhiteSpace(guest.PersonalMessage))
+      {
+        <p class="gate__message">@guest.PersonalMessage</p>
+      }
+    }
+
+    <button class="envelope" id="envelope" aria-label="Mở thiệp">
+      <div class="envelope__flap" aria-hidden="true"></div>
+      <div class="envelope__photo" aria-hidden="true"></div>
+      <div class="envelope__top" aria-hidden="true"></div>
+      <div class="seal" aria-hidden="true">T&amp;N</div>
+    </button>
+
+    <p class="gate__hint">Chạm vào phong thư để mở 🎵</p>
+  </div>
+
+  <!-- Music -->
+  <audio id="bgm" loop preload="auto">
+    <source src="~/assets/music.mp3" type="audio/mpeg" />
+  </audio>
+  <button id="music-toggle" class="music-toggle" aria-label="Bật/tắt nhạc">
+    <span class="music-toggle__icon">♪</span>
+  </button>
+
+  <!-- Cursor heart trail container (desktop only) -->
+  <div id="cursor-trail" class="cursor-trail" aria-hidden="true"></div>
+
+  <!-- Floating wish toast — stack of up to 3, pushed in one at a time -->
+  <div id="wish-toast" class="wish-toast" hidden aria-live="polite"></div>
+
+  <main id="content" class="content" hidden>
+
+    <!-- ╔══ REVEAL — couple portrait inside the opened envelope ══╗ -->
+    <section class="section section--reveal">
+      <div class="reveal__frame">
+        <div class="reveal__photo"></div>
+        <div class="reveal__seal" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- ╔══ LỄ THÀNH HÔN — vertical script + parents ══╗ -->
+    <section class="section">
+      <div class="lethanhhon">
+        <div class="lethanhhon__stack">
+          <div class="lethanhhon__rule"></div>
+          <div class="lethanhhon__words">
+            <span>Lễ</span>
+            <span>Thành</span>
+            <span>Hôn</span>
+          </div>
+          <div class="lethanhhon__rule"></div>
+        </div>
+        <div class="lethanhhon__pill" aria-hidden="true">
+          <div class="ring"></div>
+          <div class="double-h">囍</div>
+        </div>
+        <div class="lethanhhon__parents">
+          <h3>Nhà Trai</h3>
+          <p><span>Ông: @w.GroomParents.Father</span></p>
+          <p><span>Bà: @w.GroomParents.Mother</span></p>
+          <h3>Nhà Gái</h3>
+          <p><span>Ông: @w.BrideParents.Father</span></p>
+          <p><span>Bà: @w.BrideParents.Mother</span></p>
+        </div>
+      </div>
+      <p class="lethanhhon__bao">Trân Trọng Báo Tin Lễ Thành Hôn Của</p>
+    </section>
+
+    <!-- ╔══ NAMES + main photo + invite + pair ══╗ -->
+    <section class="section section--names">
+      <h1 class="names__script">@w.GroomName &amp; @w.BrideName</h1>
+      <div class="names__photo"></div>
+      <p class="names__invite">Trân Trọng Kính Mời</p>
+      @if (Model.IsPersonalised)
+      {
+        <p class="names__guest">@guest!.FullAddress</p>
+        @if (!string.IsNullOrWhiteSpace(guest.PersonalMessage))
+        {
+          <p class="names__personal">@guest.PersonalMessage</p>
+        }
+      }
+      <div class="names__pair">
+        <div></div>
+        <div></div>
+      </div>
+    </section>
+
+@if (Model.ShowPersonalParty)
+{
+    <!-- ╔══ PERSONAL PARTY INVITE — personalised links only ══╗ -->
+    <section class="section invite-card">
+      <p class="eyebrow">Riêng Dành Cho Bạn</p>
+      <h2 class="section__title">Trân Trọng Kính Mời</h2>
+      <div class="rule"></div>
+      <p class="invite-card__guest">@guest!.FullAddress</p>
+      <p class="invite-card__line">
+        Đến dự tiệc mừng vào lúc
+        <strong>@VietnameseDate.Time(Model.PartyAt!.Value)</strong>,
+        @VietnameseDate.DayOfWeek(Model.PartyAt.Value)
+        ngày <strong>@VietnameseDate.FullDate(Model.PartyAt.Value)</strong>
+        tại <strong>@Model.PartyVenue!.SideLabel</strong>
+      </p>
+      @if (guest.InvitedSeats > 1)
+      {
+        <p class="invite-card__seats">Số chỗ dành cho bạn: <strong>@guest.InvitedSeats</strong></p>
+      }
+    </section>
+}
+
+    <!-- ╔══ VENUES — always both families, on every invitation ══╗ -->
+    <section class="section">
+      <p class="eyebrow">Địa Điểm</p>
+      <h2 class="section__title">Địa Điểm Tổ Chức</h2>
+      <div class="rule"></div>
+      <div class="venues">
+        @foreach (var venue in w.AllVenues)
+        {
+          <div class="venues__item">
+            <p class="venues__side">@venue.SideLabel</p>
+            <p class="venues__addr">@venue.Address</p>
+            @if (!string.IsNullOrWhiteSpace(venue.MapUrl))
+            {
+              <a class="event__map" href="@venue.MapUrl" target="_blank" rel="noopener">Xem chỉ đường</a>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- ╔══ EVENT CARD with mini calendar ══╗ -->
+    <section class="section event">
+      <div class="event__info">
+        <p class="event__title">LỄ THÀNH HÔN</p>
+        <p class="event__time">Vào Lúc @VietnameseDate.Time(w.CeremonyAt)</p>
+
+        <div class="event__date-block">
+          <span class="event__day-label">@VietnameseDate.DayOfWeek(w.CeremonyAt)</span>
+          <span class="event__day-num">@VietnameseDate.Local(w.CeremonyAt).Day</span>
+          <span class="event__month">@VietnameseDate.Local(w.CeremonyAt).Month - @VietnameseDate.Local(w.CeremonyAt).Year</span>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(w.LunarDate))
+        {
+          <p class="event__lunar">@w.LunarDate</p>
+        }
+
+        <div class="event__venues">
+          <div class="event__venue-item">
+            <p class="event__venue-side">Tại @Model.CeremonyVenue.SideLabel</p>
+            <p class="event__addr">@Model.CeremonyVenue.Address</p>
+            <a class="event__map" href="@Model.CeremonyVenue.MapUrl" target="_blank" rel="noopener">Xem chỉ đường</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="calendar" id="calendar"
+           data-year="@VietnameseDate.Local(w.CeremonyAt).Year"
+           data-month="@VietnameseDate.Local(w.CeremonyAt).Month"
+           data-target-day="@VietnameseDate.Local(w.CeremonyAt).Day">
+        <p class="calendar__head">Tháng @VietnameseDate.Local(w.CeremonyAt).Month / @VietnameseDate.Local(w.CeremonyAt).Year</p>
+        <div class="calendar__grid">
+          <span class="calendar__dow">T2</span>
+          <span class="calendar__dow">T3</span>
+          <span class="calendar__dow">T4</span>
+          <span class="calendar__dow">T5</span>
+          <span class="calendar__dow">T6</span>
+          <span class="calendar__dow">T7</span>
+          <span class="calendar__dow">CN</span>
+          <!-- days injected by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ╔══ COUNTDOWN ══╗ -->
+    <section class="section countdown-section">
+      <div class="countdown-section__left">
+        <div class="countdown-section__heading">
+          <span>Wedding</span>
+          <span>Countdown</span>
+        </div>
+        <div class="countdown" id="countdown" data-target="@VietnameseDate.Iso(Model.CountdownTarget)">
+          <div class="countdown__cell"><span class="countdown__num" data-unit="days">--</span><span class="countdown__label">Ngày</span></div>
+          <div class="countdown__cell"><span class="countdown__num" data-unit="hours">--</span><span class="countdown__label">Giờ</span></div>
+          <div class="countdown__cell"><span class="countdown__num" data-unit="minutes">--</span><span class="countdown__label">Phút</span></div>
+          <div class="countdown__cell"><span class="countdown__num" data-unit="seconds">--</span><span class="countdown__label">Giây</span></div>
+        </div>
+        <p class="countdown-section__tagline">Until we officially become Mr. &amp; Mrs.</p>
+      </div>
+      <div class="countdown-section__photo"></div>
+    </section>
+
+    <!-- ╔══ ALBUM ══╗ -->
+    <section class="section album">
+      <div class="album__pair">
+        <div style="background-image:url('@Url.Content("~/assets/gallery-1.jpg")')"></div>
+        <div style="background-image:url('@Url.Content("~/assets/gallery-2.jpg")')"></div>
+      </div>
+      <p class="album__title">Album</p>
+      <p class="album__tag">Love is a journey that grows deeper with every step we take together</p>
+      <div class="album__pair">
+        <div style="background-image:url('@Url.Content("~/assets/gallery-3.jpg")')"></div>
+        <div style="background-image:url('@Url.Content("~/assets/gallery-4.jpg")')"></div>
+      </div>
+      <div class="album__big"></div>
+    </section>
+
+    <!-- ╔══ GIFT (QR) ══╗ -->
+    <section class="section">
+      <p class="eyebrow">Hộp Mừng Cưới</p>
+      <h2 class="section__title">Gửi Lời Chúc</h2>
+      <div class="rule"></div>
+      <p class="gift__text">Sự hiện diện của bạn là món quà lớn nhất. Nếu muốn gửi thêm một chút yêu thương, bạn có thể quét mã QR bên dưới.</p>
+      <div class="gift__buttons">
+        <button class="btn btn--primary" data-qr
+                data-qr-title="@w.GroomBank.Title"
+                data-qr-bank="@w.GroomBank.Bank"
+                data-qr-account="@w.GroomBank.Account"
+                data-qr-image="@Url.Content("~/" + w.GroomBank.QrImage)">QR Chú Rể</button>
+        <button class="btn btn--primary" data-qr
+                data-qr-title="@w.BrideBank.Title"
+                data-qr-bank="@w.BrideBank.Bank"
+                data-qr-account="@w.BrideBank.Account"
+                data-qr-image="@Url.Content("~/" + w.BrideBank.QrImage)">QR Cô Dâu</button>
+      </div>
+    </section>
+
+    <!-- ╔══ RSVP ══╗ -->
+    <section class="section">
+      <p class="eyebrow">Xác Nhận</p>
+      <h2 class="section__title">Bạn Có Đến Không?</h2>
+      <div class="rule"></div>
+      <form id="rsvp-form" class="form" method="post"
+            asp-controller="Invitation" asp-action="Rsvp"
+            asp-route-customerId="@guest?.Slug">
+        @Html.AntiForgeryToken()
+        <label class="field">
+          <span>Tên Của Bạn</span>
+          <input name="Name" type="text" required maxlength="120"
+                 value="@(Model.ExistingRsvp?.Name ?? guest?.DisplayName)"
+                 placeholder="Ví dụ: Anh Hùng" />
+        </label>
+        <fieldset class="field field--radio">
+          <legend>Bạn Sẽ Đến Chứ?</legend>
+          <label class="radio">
+            <input type="radio" name="Attending" value="Yes" required
+                   checked="@(Model.ExistingRsvp?.Attending == AttendanceStatus.Yes)" />
+            <span>🎉 Có chứ, không thể vắng!</span>
+          </label>
+          <label class="radio">
+            <input type="radio" name="Attending" value="Tentative"
+                   checked="@(Model.ExistingRsvp?.Attending == AttendanceStatus.Tentative)" />
+            <span>🤔 Còn đang xem lịch</span>
+          </label>
+          <label class="radio">
+            <input type="radio" name="Attending" value="No"
+                   checked="@(Model.ExistingRsvp?.Attending == AttendanceStatus.No)" />
+            <span>😢 Tiếc quá, mình bận mất rồi</span>
+          </label>
+        </fieldset>
+        <label class="field">
+          <span>Số Người Đi Cùng</span>
+          <input name="Seats" type="number" min="0" max="20"
+                 value="@(Model.ExistingRsvp?.Seats ?? guest?.InvitedSeats ?? 1)" />
+        </label>
+        <label class="field">
+          <span>Ghi Chú</span>
+          <input name="Note" type="text" maxlength="300"
+                 value="@Model.ExistingRsvp?.Note"
+                 placeholder="Dị ứng, người đi cùng, v.v." />
+        </label>
+        <input class="hp" type="text" name="Website" tabindex="-1" autocomplete="off" />
+        <button type="submit" class="btn btn--primary">Gửi Xác Nhận</button>
+        <div id="rsvp-msg">
+          @if (Model.ExistingRsvp is not null)
+          {
+            <p class="form__msg form__msg--ok">Bạn đã xác nhận rồi — gửi lại để thay đổi nhé 🌿</p>
+          }
+        </div>
+      </form>
+    </section>
+
+    <!-- ╔══ WISHES ══╗ -->
+    <section class="section">
+      <p class="eyebrow">Sổ Lưu Bút</p>
+      <h2 class="section__title">Lời Chúc Cho Hai Mình</h2>
+      <div class="rule"></div>
+      <form id="wish-form" class="form" method="post"
+            asp-controller="Invitation" asp-action="Wish"
+            asp-route-customerId="@guest?.Slug">
+        @Html.AntiForgeryToken()
+        <label class="field">
+          <span>Tên Của Bạn</span>
+          <input name="Name" type="text" required maxlength="120"
+                 value="@guest?.FullAddress" placeholder="Tên bạn" />
+        </label>
+        <label class="field">
+          <span>Lời Chúc</span>
+          <textarea name="Message" required maxlength="500" rows="4" placeholder="Chúc hai bạn..."></textarea>
+        </label>
+        <input class="hp" type="text" name="Website" tabindex="-1" autocomplete="off" />
+        <button type="submit" class="btn btn--primary">Gửi Lời Chúc</button>
+        <div id="wish-msg"></div>
+      </form>
+      <div id="wishes-wall">
+        <partial name="_WishList" model="Model.Wishes" />
+      </div>
+    </section>
+
+    <!-- ╔══ FAQ ══╗ -->
+    <section class="section">
+      <p class="eyebrow">Hỏi &amp; Đáp</p>
+      <h2 class="section__title">Câu Hỏi Thường Gặp</h2>
+      <div class="rule"></div>
+      <div class="faq">
+        <details class="faq__item">
+          <summary>🚗 Có chỗ đỗ xe không?</summary>
+          <p>Có ạ! Cả nhà trai và nhà gái đều có chỗ đỗ xe cho ô tô và xe máy, bạn cứ yên tâm đến nhé 🚗</p>
+        </details>
+        <details class="faq__item">
+          <summary>👗 Mặc gì cho phù hợp?</summary>
+          <p>Trang phục lịch sự, kín đáo — tông pastel hoặc xanh sage rất hợp với concept cưới của tụi mình ✨</p>
+        </details>
+        <details class="faq__item">
+          <summary>👶 Trẻ em có được tham dự không?</summary>
+          <p>Tất nhiên rồi! Chúng mình rất vui được chào đón cả gia đình của bạn.</p>
+        </details>
+        <details class="faq__item">
+          <summary>🎁 Mình muốn tặng quà thì sao?</summary>
+          <p>Sự hiện diện của bạn đã là món quà lớn. Nếu muốn gửi mừng cưới, bạn có thể quét mã QR ở phần Hộp Mừng Cưới phía trên.</p>
+        </details>
+        <details class="faq__item">
+          <summary>📷 Có chụp ảnh kỷ niệm không?</summary>
+          <p>Tụi mình có ekip chụp ảnh trong ngày cưới. Nếu bạn chụp được tấm nào đẹp, đừng ngần ngại chia sẻ với chúng mình nha 📸</p>
+        </details>
+        <details class="faq__item">
+          <summary>🤝 Có cần xác nhận tham dự không?</summary>
+          <p>Có, bạn vui lòng xác nhận giúp tụi mình trước ngày <b>@VietnameseDate.FullDate(w.RsvpBy)</b> ở form phía trên để chuẩn bị chu đáo nhé.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ╔══ FUN ══╗ -->
+    <section class="section">
+      <p class="eyebrow">Đố Vui</p>
+      <h2 class="section__title">Ai Cầu Hôn Trước?</h2>
+      <div class="rule"></div>
+      <div class="quiz" data-quiz-answer="@w.QuizAnswer">
+        <button class="btn btn--ghost" data-quiz="groom">Chú rể</button>
+        <button class="btn btn--ghost" data-quiz="bride">Cô dâu</button>
+        <button class="btn btn--ghost" data-quiz="both">Cả hai cùng lúc</button>
+      </div>
+      <p id="quiz-msg" class="quiz__msg"></p>
+    </section>
+
+    <!-- ╔══ THANK YOU (full-bleed) ══╗ -->
+    <section class="thankyou">
+      <div class="thankyou__photo"></div>
+      <p class="thankyou__text">Thank You!</p>
+      <p class="thankyou__sig">— @w.GroomName &amp; @w.BrideName —</p>
+    </section>
+
+    <footer class="footer">
+      <p>Made with love · @w.CoupleNames · @VietnameseDate.Local(w.CeremonyAt).Year</p>
+    </footer>
+  </main>
+
+  <!-- ╔══ QR Modal ══╗ -->
+  <div id="qr-modal" class="modal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__card">
+      <button class="modal__close" data-close aria-label="Đóng">✕</button>
+      <h3 id="qr-title">Mã QR</h3>
+      <img id="qr-img" alt="QR chuyển khoản" />
+      <p id="qr-info" class="qr__info"></p>
+      <button class="btn btn--ghost" id="copy-acc">Sao chép số tài khoản</button>
+    </div>
+  </div>
+
+@section Scripts {
+    <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@@1.9.3/dist/confetti.browser.min.js"></script>
+    <script defer src="~/app.js"></script>
+}

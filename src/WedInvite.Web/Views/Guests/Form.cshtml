@@ -1,0 +1,115 @@
+@model GuestForm
+@inject Microsoft.Extensions.Options.IOptions<WeddingOptions> WeddingConfig
+@using WedInvite.Web.Infrastructure
+@{
+    var wedding = WeddingConfig.Value;
+    ViewData["Title"] = Model.IsNew ? "Thêm khách mời" : $"Sửa {Model.DisplayName}";
+    var key = Context.Request.Query["key"].ToString();
+    var action = Model.IsNew ? "Create" : "Edit";
+    var root = $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.PathBase}";
+
+    var slots = wedding.InviteSlotTimes.ToList();
+    if (Model.InvitedAt is { } current && !slots.Contains(current))
+    {
+        slots.Add(current);
+        slots.Sort();
+    }
+}
+
+@section Head {
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="stylesheet" href="~/admin.css" />
+}
+
+<div class="wrap">
+    <h1>@(Model.IsNew ? "Thêm khách mời" : "Sửa khách mời")</h1>
+    <p class="crumbs"><a asp-action="Index" asp-route-key="@key">← Danh sách khách mời</a></p>
+
+    <form method="post" asp-action="@action" asp-route-key="@key" class="form-card">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div class="grid-2">
+            <label class="field">
+                <span>Cách gọi</span>
+                <input asp-for="Salutation" list="salutation-options" autocomplete="off"
+                       placeholder="Anh, Chị, Ông Bà…" />
+                <span asp-validation-for="Salutation" class="field-error"></span>
+            </label>
+
+            <label class="field">
+                <span>Tên khách *</span>
+                <input asp-for="DisplayName" required placeholder="Hùng Phan" />
+                <span asp-validation-for="DisplayName" class="field-error"></span>
+            </label>
+        </div>
+
+        <datalist id="salutation-options">
+            @foreach (var salutation in wedding.Salutations)
+            {
+                <option value="@salutation"></option>
+            }
+        </datalist>
+
+        <label class="field">
+            <span>Mã mời</span>
+            <input asp-for="Slug" autocomplete="off" spellcheck="false" placeholder="anh-hung" />
+            <em>Để trống để hệ thống tự sinh. Chỉ dùng chữ thường a-z, số và dấu gạch ngang — đây là phần cuối của link: @root/invitation/&lt;mã&gt;</em>
+            <span asp-validation-for="Slug" class="field-error"></span>
+        </label>
+
+        <div class="grid-2">
+            <label class="field">
+                <span>Giờ mời</span>
+                <select asp-for="InvitedAt">
+                    <option value="">— Chưa xếp suất —</option>
+                    @foreach (var slot in slots)
+                    {
+                        <option value="@slot.ToString("yyyy-MM-ddTHH:mm:ss")"
+                                selected="@(Model.InvitedAt == slot)">
+                            @VietnameseDate.DayOfWeek(new DateTimeOffset(slot, VietnameseDate.IndochinaTime)) @slot.ToString("dd/MM") · @slot.ToString(@"HH\hmm")
+                        </option>
+                    }
+                </select>
+                <em>Để trống nếu chưa xếp suất — thiệp sẽ chỉ hiện lễ thành hôn.</em>
+                <span asp-validation-for="InvitedAt" class="field-error"></span>
+            </label>
+
+            <label class="field">
+                <span>Mời tại</span>
+                <select asp-for="InvitedVenue">
+                    <option value="@VenueSide.Groom">@(string.IsNullOrWhiteSpace(wedding.GroomVenue.SideLabel) ? "Nhà Trai" : wedding.GroomVenue.SideLabel)</option>
+                    <option value="@VenueSide.Bride">@(string.IsNullOrWhiteSpace(wedding.BrideVenue.SideLabel) ? "Nhà Gái" : wedding.BrideVenue.SideLabel)</option>
+                </select>
+            </label>
+        </div>
+
+        <div class="grid-2">
+            <label class="field">
+                <span>Số chỗ</span>
+                <input asp-for="InvitedSeats" type="number" min="0" max="20" />
+                <span asp-validation-for="InvitedSeats" class="field-error"></span>
+            </label>
+        </div>
+
+        <label class="field">
+            <span>Lời nhắn riêng</span>
+            <textarea asp-for="PersonalMessage" rows="3"
+                      placeholder="Một câu dành riêng cho khách này…"></textarea>
+            <span asp-validation-for="PersonalMessage" class="field-error"></span>
+        </label>
+
+        @if (!Model.IsNew)
+        {
+            <label class="field">
+                <span>Link mời</span>
+                <input type="text" readonly value="@root/invitation/@Model.Slug" />
+            </label>
+        }
+
+        <div class="form-actions">
+            <button type="submit" class="btn">@(Model.IsNew ? "Thêm khách mời" : "Lưu thay đổi")</button>
+            <a class="btn btn--ghost" asp-action="Index" asp-route-key="@key">Huỷ</a>
+        </div>
+    </form>
+</div>

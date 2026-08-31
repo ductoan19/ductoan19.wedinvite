@@ -1,0 +1,10 @@
+@model FormResult
+<p class="form__msg @(Model.Success ? "form__msg--ok" : "form__msg--err")"
+   data-ok="@Model.Success.ToString().ToLowerInvariant()">@Model.Message</p>
+
+@if (Model.Success)
+{
+    <template id="wishes-wall-refresh">
+        <partial name="_WishList" model="Model.Wishes" />
+    </template>
+}

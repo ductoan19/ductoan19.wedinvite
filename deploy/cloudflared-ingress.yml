@@ -1,0 +1,9 @@
+# Fragment for ~/.cloudflared/config.yml (or the dashboard's Public Hostname tab).
+#
+# cloudflared passes the full path through, so the app receives /wedding/...
+# and app.UsePathBase("/wedding") strips it. Nothing here rewrites paths.
+
+ingress:
+  - hostname: congngan.ductoan.dev
+    service: http://127.0.0.1:8080
+  - service: http_status:404

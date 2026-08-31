@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "WedInvite.Web": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchUrl": "wedding",
+      "applicationUrl": "http://localhost:8080",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

@@ -1,3 +1,15 @@
+# Production deployment. MSSQL already runs on the server, so this file builds
+# and runs only the app and points the connection string at that instance.
+#
+#   export ADMIN_KEY='...'
+#   export WEDDING_DB_CONNECTION='Server=host.docker.internal,1433;Database=Wedding;User Id=wedding_app;Password=...;TrustServerCertificate=True;Encrypt=True'
+#   docker compose build
+#   docker compose run --rm wedinvite dotnet WedInvite.Web.dll migrate
+#   docker compose up -d --remove-orphans
+#
+# cloudflared fronts this on congngan.ductoan.dev; the app strips the /wedding
+# path base itself, so there is no nginx in the path.
+
 services:
   wedinvite:
     build: .
@@ -5,15 +17,13 @@ services:
     container_name: wedinvite
     restart: unless-stopped
     ports:
-      - "9999:8000"
+      - "127.0.0.1:9999:8080"
     environment:
-      ADMIN_KEY: ${ADMIN_KEY:-change-me}
-    volumes:
-      # Named volume — survives container removal, gone with `docker compose down -v`
-      - wedding-data:/app/data
-      # NOTE: assets are baked into the image (COPY static/ in Dockerfile). Do NOT bind-mount
-      # ./static/assets here — on the deploy host that path is empty and would hide the
-      # image's images (404). To swap photos: replace the files in git and push → CI rebuilds.
-
-volumes:
-  wedding-data:
+      ASPNETCORE_URLS: http://0.0.0.0:8080
+      DOTNET_ENVIRONMENT: Production
+      # Whole connection string as one secret: it contains the password, so
+      # keeping it in a single credential means it is never assembled in the open.
+      ConnectionStrings__Wedding: ${WEDDING_DB_CONNECTION:?set WEDDING_DB_CONNECTION}
+      Admin__Key: ${ADMIN_KEY:?set ADMIN_KEY}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

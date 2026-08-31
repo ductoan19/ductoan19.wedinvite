@@ -1,28 +1,25 @@
-FROM python:3.13-slim
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    PIP_NO_CACHE_DIR=1
+COPY Directory.Build.props .editorconfig ./
+COPY src/WedInvite.Web/WedInvite.Web.csproj src/WedInvite.Web/
+RUN dotnet restore src/WedInvite.Web/WedInvite.Web.csproj
 
+COPY src/ src/
+RUN dotnet publish src/WedInvite.Web/WedInvite.Web.csproj -c Release -o /app --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 
-# Install deps first so this layer caches when only app code changes
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+ENV ASPNETCORE_URLS=http://0.0.0.0:8080 \
+    DOTNET_ENVIRONMENT=Production
 
-# Run as non-root
-RUN useradd --create-home --uid 1000 app \
-    && mkdir -p /app/data \
-    && chown -R app:app /app
+# vi-VN date formatting needs the full ICU data, so globalization stays enabled.
+COPY --from=build --chown=app:app /app .
+
+# The aspnet image already ships a non-root "app" user.
 USER app
 
-COPY --chown=app:app main.py seed.py ./
-COPY --chown=app:app static/ ./static/
+EXPOSE 8080
 
-EXPOSE 8000
-
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/wishes/count').read()" || exit 1
-
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+ENTRYPOINT ["dotnet", "WedInvite.Web.dll"]

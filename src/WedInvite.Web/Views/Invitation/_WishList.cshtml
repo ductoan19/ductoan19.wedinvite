@@ -1,0 +1,27 @@
+@model IReadOnlyList<Wish>
+@using WedInvite.Web.Infrastructure
+
+@if (Model.Count == 0)
+{
+    <div class="wishes-empty">
+        <p class="wishes-empty__icon" aria-hidden="true">💌</p>
+        <p class="wishes-empty__title">Chưa có lời chúc nào</p>
+        <p class="wishes-empty__text">Hãy là người đầu tiên gửi lời chúc cho hai mình nhé 💕</p>
+    </div>
+    <div id="wishes-list" class="wishes-list"></div>
+}
+else
+{
+    <p class="wishes__counter"><span id="wishes-count">@Model.Count</span> người đã gửi lời chúc</p>
+
+    <div id="wishes-list" class="wishes-list">
+        @foreach (var wish in Model)
+        {
+            <div class="wish">
+                <p class="wish__name">@wish.Name</p>
+                <p class="wish__msg">@wish.Message</p>
+                <p class="wish__time">@VietnameseDate.Local(wish.CreatedAt).ToString("dd/MM/yyyy HH:mm")</p>
+            </div>
+        }
+    </div>
+}
