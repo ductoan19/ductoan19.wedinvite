@@ -2005,3 +2005,22 @@ body { font-size: 1.68rem; }
   margin-left: auto;
   margin-right: auto;
 }
+
+/* =========================================================
+   Form fields must not set the column width
+   An <input> with no width uses a ~20-character intrinsic size. At the
+   body-copy size that is wider than a phone, and because a flex item defaults
+   to min-width:auto that intrinsic width propagated up and made the whole
+   slide column wider than the viewport.
+   ========================================================= */
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  min-width: 0;
+}
+
+.slide__content,
+.slide__inner {
+  min-width: 0;
+}

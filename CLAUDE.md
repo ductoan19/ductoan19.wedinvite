@@ -107,6 +107,15 @@ Two rules keep it usable and are easy to break:
   sections and turn the countdown into a band; the deck neutralises them under
   `.slide__inner`. Check both when touching desktop styles.
 
+**Form fields declare `width: 100%; min-width: 0`.** An `<input>` with no width uses a
+~20-character intrinsic size; at the body-copy size set by the "BODY-COPY SIZE BUMP" block
+that is wider than a phone, and a flex item's default `min-width: auto` propagated it up and
+made the whole slide column wider than the viewport.
+
+**Checking mobile layout: headless Edge clamps the viewport to ~492px**, so
+`--window-size=414,896` silently measures at 492 and hides exactly the narrow-width bugs
+you are looking for. Measure inside an `<iframe>` of the wanted width instead.
+
 Slides carry `data-slide-kind="text|media"`: text slides get a larger type scale, because
 without a photo they otherwise look empty. Photo panels are capped in `dvh` (not `vh`, which
 is wrong on mobile) with tighter caps under `@media (max-height: 820px)`.
