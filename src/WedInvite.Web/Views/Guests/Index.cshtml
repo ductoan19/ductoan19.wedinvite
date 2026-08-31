@@ -22,7 +22,26 @@
 
     <div class="actions">
         <a class="btn" asp-action="Create" asp-route-key="@key">+ Thêm khách mời</a>
+        <a class="btn btn--ghost" asp-action="Template" asp-route-key="@key">Tải template Excel</a>
         <a class="btn btn--ghost" asp-controller="Admin" asp-action="GuestsCsv" asp-route-key="@key">Tải guests.csv</a>
+    </div>
+
+    <form class="upload" method="post" enctype="multipart/form-data"
+          asp-action="Import" asp-route-key="@key">
+        @Html.AntiForgeryToken()
+        <label class="upload__label" for="csv-file">Nhập từ CSV</label>
+        <input id="csv-file" type="file" name="file" accept=".csv,text/csv" required />
+        <button type="submit" class="btn">Tải lên &amp; cập nhật</button>
+        <span class="upload__hint">
+            Khớp theo <code>slug</code>: có sẵn thì cập nhật, để trống thì thêm mới.
+            Lưu từ Excel bằng <strong>CSV UTF-8</strong>.
+        </span>
+    </form>
+
+    <div class="searchbar">
+        <input id="guest-search" type="search" placeholder="Tìm theo tên hoặc cách gọi…"
+               autocomplete="off" aria-label="Tìm khách mời" />
+        <span id="guest-search-count" class="searchbar__count"></span>
     </div>
 
     <div class="scroll">
@@ -37,7 +56,7 @@
             @foreach (var guest in Model)
             {
                 var link = $"{root}/invitation/{guest.Slug}";
-                <tr>
+                <tr data-search="@guest.FullAddress.ToLowerInvariant()">
                     <td>@guest.FullAddress</td>
                     <td><code>@guest.Slug</code></td>
                     <td>@(guest.InvitedVenue == VenueSide.Bride ? "Nhà Gái" : "Nhà Trai")</td>

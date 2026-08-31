@@ -1,0 +1,74 @@
+@model GuestImportResult
+@{
+    ViewData["Title"] = "Kết quả nhập khách mời";
+    var key = Context.Request.Query["key"].ToString();
+}
+
+@section Head {
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="stylesheet" href="~/admin.css" />
+}
+
+<div class="wrap">
+    <h1>Kết quả nhập file</h1>
+    <p class="crumbs"><a asp-action="Index" asp-route-key="@key">← Danh sách khách mời</a></p>
+
+    @if (Model.FatalError is not null)
+    {
+        <p class="flash flash--error">@Model.FatalError</p>
+    }
+    else
+    {
+        <div class="tiles">
+            <div class="tile"><b>@Model.Created</b><span>Thêm mới</span></div>
+            <div class="tile"><b>@Model.Updated</b><span>Cập nhật</span></div>
+            <div class="tile"><b>@Model.Failed</b><span>Lỗi</span></div>
+        </div>
+
+        @if (Model.Failed > 0)
+        {
+            <p class="flash flash--error">
+                Các dòng lỗi đã được bỏ qua; những dòng còn lại vẫn được lưu.
+            </p>
+        }
+
+        <div class="scroll">
+            <table>
+                <thead><tr><th>Dòng</th><th>Khách</th><th>Mã mời</th><th>Kết quả</th></tr></thead>
+                <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    var cls = row.Outcome switch
+                    {
+                        GuestImportOutcome.Created => "pill--yes",
+                        GuestImportOutcome.Updated => "pill--tentative",
+                        _ => "pill--no",
+                    };
+                    var label = row.Outcome switch
+                    {
+                        GuestImportOutcome.Created => "thêm mới",
+                        GuestImportOutcome.Updated => "cập nhật",
+                        _ => "lỗi",
+                    };
+                    <tr>
+                        <td>@row.LineNumber</td>
+                        <td>@row.Name</td>
+                        <td>@(row.Slug is null ? "" : row.Slug)</td>
+                        <td>
+                            <span class="pill @cls">@label</span>
+                            @if (row.Error is not null)
+                            {
+                                <div class="field-error">@row.Error</div>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <div class="actions" style="margin-top:1.5rem">
+        <a class="btn" asp-action="Index" asp-route-key="@key">Về danh sách khách mời</a>
+    </div>
+</div>

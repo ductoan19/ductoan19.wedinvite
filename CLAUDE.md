@@ -52,7 +52,13 @@ dotnet run --project src/WedInvite.Web -- add-guest "Hùng Phan" \
     --salutation Anh --slug anh-hung --venue Bride --at 2026-11-21T16:00 --seats 2
 ```
 
-Guests are normally managed through the CRUD UI at `/wedding/guests?key=<ADMIN_KEY>`.
+Guests are normally managed through the CRUD UI at `/wedding/guests?key=<ADMIN_KEY>`, which
+also offers a **pre-formatted Excel template** (`Tải template Excel`) and **CSV import**.
+The template's `Guests` sheet has dropdowns for `salutation`, `venue` and `invited_at`,
+sourced from a `Lookup` sheet built from `WeddingOptions` — that is why `invited_at` values
+stay parseable. Import **upserts by `slug`**: a slug that exists updates that guest, a blank
+one creates a new guest with a generated slug. `guests.csv` export and CSV import share the
+same columns, so export → edit → import round-trips.
 
 ## Architecture
 
@@ -90,6 +96,12 @@ the project is MVC and not Blazor, whose diffing would fight every one of those.
 - **Asset URLs in `style.css` are relative** (`url("assets/hero.jpg")`, no leading slash) so
   they resolve under the `/wedding` path base. Do not "fix" them back to absolute.
   In views, use `~/` paths so `Url.Content` applies the path base.
+- **CSV import validates a whole row before touching the DbContext.** Mutating the entity
+  first meant a row reported as failed was still saved with partial values. Keep the
+  parse-then-assign order in `GuestImportService.ApplyRow`.
+- **CSV import detects the delimiter** (`,` `;` tab) because Excel on a Vietnamese Windows
+  writes `;`, and it rejects non-UTF-8 files with a Vietnamese error rather than importing
+  mojibake.
 - **The CSV export writes a UTF-8 BOM** (`CsvWriter`) so Excel on a Vietnamese Windows machine
   opens names without mojibake. Don't strip it.
 - **`WebEncoderOptions` allows the Latin ranges** so Vietnamese renders literally instead of as

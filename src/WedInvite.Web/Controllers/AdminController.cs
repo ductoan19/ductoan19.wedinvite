@@ -63,7 +63,7 @@ public sealed class AdminController(IAdminService admin) : Controller
         var root = $"{Request.Scheme}://{Request.Host}{Request.PathBase}";
 
         var bytes = CsvWriter.Write(
-            ["slug", "salutation", "name", "venue", "invited_at", "seats", "link"],
+            ["slug", "salutation", "name", "venue", "invited_at", "seats", "message", "link"],
             guests.Select(g => new[]
             {
                 g.Slug,
@@ -72,6 +72,7 @@ public sealed class AdminController(IAdminService admin) : Controller
                 g.InvitedVenue.ToString(),
                 g.InvitedAt is null ? string.Empty : Local(g.InvitedAt.Value),
                 g.InvitedSeats.ToString(CultureInfo.InvariantCulture),
+                g.PersonalMessage ?? string.Empty,
                 $"{root}/invitation/{g.Slug}",
             }));
 

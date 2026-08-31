@@ -54,6 +54,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IInvitationService, InvitationService>();
         services.AddScoped<IAdminService, AdminService>();
         services.AddScoped<IGuestAdminService, GuestAdminService>();
+        services.AddScoped<IGuestImportService, GuestImportService>();
         services.AddScoped<Controllers.AdminKeyFilter>();
 
         return services;

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using WedInvite.Web.Data;
 using WedInvite.Web.Models;
@@ -32,10 +33,16 @@ public sealed class AdminService(WeddingDbContext db) : IAdminService
             .OrderBy(w => w.Id)
             .ToListAsync(ct);
 
-    public async Task<IReadOnlyList<Guest>> GetAllGuestsAsync(CancellationToken ct = default) =>
-        await db.Guests
+    private static readonly StringComparer VietnameseOrder =
+        StringComparer.Create(CultureInfo.GetCultureInfo("vi-VN"), ignoreCase: true);
+
+    public async Task<IReadOnlyList<Guest>> GetAllGuestsAsync(CancellationToken ct = default)
+    {
+        var guests = await db.Guests
             .AsNoTracking()
             .Include(g => g.Rsvp)
-            .OrderBy(g => g.DisplayName)
             .ToListAsync(ct);
+
+        return [.. guests.OrderBy(g => g.FullAddress, VietnameseOrder)];
+    }
 }

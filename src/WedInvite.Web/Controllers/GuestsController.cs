@@ -6,8 +6,13 @@ namespace WedInvite.Web.Controllers;
 
 [ServiceFilter<AdminKeyFilter>]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class GuestsController(IAdminService admin, IGuestAdminService guests) : Controller
+public sealed class GuestsController(
+    IAdminService admin,
+    IGuestAdminService guests,
+    IGuestImportService import) : Controller
 {
+    private const long MaxUploadBytes = 2 * 1024 * 1024;
+
     private const string SlugTakenMessage = "Mã mời này đã có khách khác dùng, bạn chọn mã khác nhé.";
 
     [HttpGet]
@@ -81,6 +86,33 @@ public sealed class GuestsController(IAdminService admin, IGuestAdminService gue
             : "Không tìm thấy khách mời.";
 
         return RedirectToAction(nameof(Index), new { key = CurrentKey });
+    }
+
+    [HttpGet]
+    public IActionResult Template()
+    {
+        return File(
+            import.BuildTemplate(),
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "khach-moi-template.xlsx");
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    // Kestrel caps request bodies at 64 KB globally; a guest list needs more.
+    [RequestSizeLimit(MaxUploadBytes)]
+    public async Task<IActionResult> Import(IFormFile? file, CancellationToken ct)
+    {
+        if (file is null || file.Length == 0)
+        {
+            TempData["Saved"] = "Bạn chưa chọn file CSV.";
+            return RedirectToAction(nameof(Index), new { key = CurrentKey });
+        }
+
+        using var buffer = new MemoryStream();
+        await file.CopyToAsync(buffer, ct);
+
+        return View("ImportResult", await import.ImportAsync(buffer.ToArray(), ct));
     }
 
     private string CurrentKey => Request.Query["key"].ToString();
