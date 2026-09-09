@@ -1802,12 +1802,13 @@ body { font-size: 1.68rem; }
    drawn ring around the blob — the "gradient border" look. Running the ramp to
    the full radius means there is no edge to see. */
 .aurora__blob {
+  --d: 68;   /* diameter, in vmax */
   position: absolute;
   left: 0;
   top: 0;
-  width: 68vmax;
-  height: 68vmax;
-  margin: -34vmax 0 0 -34vmax;
+  width: calc(var(--d) * 1vmax);
+  height: calc(var(--d) * 1vmax);
+  margin: calc(var(--d) * -0.5vmax) 0 0 calc(var(--d) * -0.5vmax);
   border-radius: 50%;
   filter: blur(48px);
   will-change: transform;
@@ -1819,23 +1820,35 @@ body { font-size: 1.68rem; }
 }
 
 .aurora__blob:nth-child(2) {
-  width: 80vmax; height: 80vmax; margin: -40vmax 0 0 -40vmax;
+  --d: 80;
   background: radial-gradient(circle, rgba(195, 211, 176, 0.44) 0%, rgba(195, 211, 176, 0) 100%);
 }
 
 .aurora__blob:nth-child(3) {
-  width: 58vmax; height: 58vmax; margin: -29vmax 0 0 -29vmax;
+  --d: 58;
   background: radial-gradient(circle, rgba(52, 80, 63, 0.26) 0%, rgba(52, 80, 63, 0) 100%);
 }
 
 .aurora__blob:nth-child(4) {
-  width: 52vmax; height: 52vmax; margin: -26vmax 0 0 -26vmax;
+  --d: 52;
   background: radial-gradient(circle, rgba(192, 135, 88, 0.18) 0%, rgba(192, 135, 88, 0) 100%);
 }
 
 .aurora__blob:nth-child(5) {
-  width: 72vmax; height: 72vmax; margin: -36vmax 0 0 -36vmax;
+  --d: 72;
   background: radial-gradient(circle, rgba(31, 58, 46, 0.16) 0%, rgba(31, 58, 46, 0) 100%);
+}
+
+/* On a phone, vmax is the tall edge — 68vmax of an 844px screen is a 574px
+   blob over a 390px width, so one blob buries the whole viewport and the field
+   reads as a flat wash. Half size keeps several visible at once, which is what
+   makes the drifting legible. */
+@media (max-width: 640px) {
+  .aurora__blob { --d: 34; filter: blur(30px); }
+  .aurora__blob:nth-child(2) { --d: 42; }
+  .aurora__blob:nth-child(3) { --d: 30; }
+  .aurora__blob:nth-child(4) { --d: 26; }
+  .aurora__blob:nth-child(5) { --d: 38; }
 }
 
 /* Placed once and left alone — see aurora.init(). */
@@ -2043,11 +2056,14 @@ body { font-size: 1.68rem; }
 /* One column wrapper rather than auto margins on each child. Auto margins were
    cancelled by any base rule using a `margin` shorthand, which pinned that
    element to the left — invisible on a phone, where the column is already the
-   full width, and obvious on a desktop. */
+   full width, and obvious on a desktop.
+   560px, not the 460px this was tuned at: the deck only ever runs on a
+   fine-pointer machine, so the phone width it inherited just left the screen
+   empty at the sides. */
 .deck-mode .section-block__col {
   flex: 0 0 auto;
   width: 100%;
-  max-width: 460px;
+  max-width: 560px;
 }
 
 /* The per-slide mist under the HUD is gone. It used to disappear into the
@@ -2065,7 +2081,7 @@ body { font-size: 1.68rem; }
 /* Sections no longer own the page rhythm — the slide does. */
 .deck-mode .deck .section {
   padding: 0;
-  max-width: 460px;
+  max-width: 560px;
   width: 100%;
   margin: 0 auto;
 }
@@ -2350,12 +2366,12 @@ body { font-size: 1.68rem; }
 }
 
 .deck-mode .section-block__inner .countdown { margin-bottom: 1.2rem; }
-.deck-mode .section-block__inner .countdown-section__photo { max-width: 420px; aspect-ratio: 4 / 3; }
+.deck-mode .section-block__inner .countdown-section__photo { max-width: 500px; aspect-ratio: 4 / 3; }
 .deck-mode .section-block__inner .names__photo,
-.deck-mode .section-block__inner .names__pair { max-width: 460px; }
+.deck-mode .section-block__inner .names__pair { max-width: 560px; }
 .deck-mode .section-block__inner .form,
 .deck-mode .section-block__inner .faq,
-.deck-mode .section-block__inner .wishes-list { max-width: 460px; }
+.deck-mode .section-block__inner .wishes-list { max-width: 560px; }
 
 /* Thank you: the white-on-photo overlay belonged to a full-bleed section. As a
    slide the photo is a card, so the words sit under it and the footer no longer
