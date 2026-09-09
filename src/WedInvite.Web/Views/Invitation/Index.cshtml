@@ -5,6 +5,14 @@
     var guest = Model.Guest;
     ViewData["Title"] = $"{w.CoupleNames} — Thiệp Cưới";
 
+    // The names slide stacks each name over two lines either side of the heart.
+    // Split on the first space, so a longer name keeps the rest on line two.
+    string[] StackName(string name) =>
+        (name ?? string.Empty).Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+
+    var groomLines = StackName(w.GroomName);
+    var brideLines = StackName(w.BrideName);
+
     var ogDescription = Model.IsPersonalised
         ? $"Trân trọng kính mời {guest!.FullAddress} đến chung vui cùng chúng tôi trong ngày trọng đại."
         : "Trân trọng kính mời quý khách đến chung vui cùng chúng tôi trong ngày trọng đại.";
@@ -115,13 +123,18 @@
               <div class="ring"></div>
               <div class="double-h">囍</div>
             </div>
+            @* Two wrappers, so each family flies in as one block. *@
             <div class="lethanhhon__parents">
-              <h3>Nhà Trai</h3>
-              <p><span>Ông: @w.GroomParents.Father</span></p>
-              <p><span>Bà: @w.GroomParents.Mother</span></p>
-              <h3>Nhà Gái</h3>
-              <p><span>Ông: @w.BrideParents.Father</span></p>
-              <p><span>Bà: @w.BrideParents.Mother</span></p>
+              <div class="lethanhhon__family lethanhhon__family--groom">
+                <h3>Nhà Trai</h3>
+                <p><span>Ông: @w.GroomParents.Father</span></p>
+                <p><span>Bà: @w.GroomParents.Mother</span></p>
+              </div>
+              <div class="lethanhhon__family lethanhhon__family--bride">
+                <h3>Nhà Gái</h3>
+                <p><span>Ông: @w.BrideParents.Father</span></p>
+                <p><span>Bà: @w.BrideParents.Mother</span></p>
+              </div>
             </div>
           </div>
           <p class="lethanhhon__bao">Trân Trọng Báo Tin Lễ Thành Hôn Của</p>
@@ -133,7 +146,21 @@
         <span class="slide__scrim" aria-hidden="true"></span>
         <div class="slide__inner">
           <div class="slide__content">
-          <h1 class="names__script">@w.GroomName &amp; @w.BrideName</h1>
+          <h1 class="names__script names__duo">
+            <span class="names__side names__side--groom">
+              @foreach (var line in groomLines)
+              {
+                <span class="names__line">@line</span>
+              }
+            </span>
+            <span class="names__heart" aria-hidden="true">&#9829;</span>
+            <span class="names__side names__side--bride">
+              @foreach (var line in brideLines)
+              {
+                <span class="names__line">@line</span>
+              }
+            </span>
+          </h1>
           <div class="names__photo"></div>
           </div>
         </div>
@@ -434,10 +461,6 @@
             <details class="faq__item">
               <summary>👗 Mặc gì cho phù hợp?</summary>
               <p>Trang phục lịch sự, kín đáo — tông pastel hoặc xanh sage rất hợp với concept cưới của tụi mình ✨</p>
-            </details>
-            <details class="faq__item">
-              <summary>👶 Trẻ em có được tham dự không?</summary>
-              <p>Tất nhiên rồi! Chúng mình rất vui được chào đón cả gia đình của bạn.</p>
             </details>
             <details class="faq__item">
               <summary>🎁 Mình muốn tặng quà thì sao?</summary>

@@ -26,10 +26,33 @@ const deck = {
   el: null, track: null, hud: null, hint: null,
   slides: [], index: 0, locked: false,
   wheelAcc: 0, touchY: null, touchAt: 0,
+  introLock: false, introPlayed: null, introTimer: null, reduceMotion: false,
   TRANSITION: 520,
   WHEEL_THRESHOLD: 28,
   SWIPE_THRESHOLD: 45,
   EDGE_SLACK: 2,
+  INTRO_MAX: 6000,
+  FLOWER_GAP: 700,
+
+  // Slides that play an entrance the first time they are shown, keyed by
+  // data-slide — not by position, because slide 4 only exists for a
+  // personalised invitation and every later slide keeps its own number.
+  // The deck holds still and the "cuộn để xem tiếp" hint stays hidden until
+  // the intro is done, so nobody scrolls past a beat before it has landed.
+  // `last` is the element whose closing animation ends the CSS part (the
+  // timings live in "SLIDE INTROS" in style.css); `after` is extra
+  // choreography that runs once that animation ends. If it returns a number of
+  // milliseconds the deck is held that much longer — otherwise the deck is
+  // freed the moment the choreography starts, which is what slide 2 wants: the
+  // flowers keep falling while the guest scrolls on.
+  INTROS: {
+    1: { last: ".lethanhhon__bao" },
+    2: { last: ".names__photo", after: () => deck.throwFlowers(3) },
+    4: { last: ".invite-card__line" },
+    5: { last: ".venues__item" },
+    6: { last: ".calendar" },
+    7: { last: ".countdown-section__tagline" },
+  },
 
   init() {
     this.el = document.getElementById("deck");
@@ -56,7 +79,75 @@ const deck = {
     document.addEventListener("keydown", (e) => this.onKey(e));
     if (this.hint) this.hint.addEventListener("click", () => this.go(this.index + 1));
 
+    this.introPlayed = new Set();
+    this.reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
     this.apply(false);
+  },
+
+  /// The deck is `position: fixed`, and offsetParent is null for every fixed
+  /// element — rendered or not. Whether it has a box at all is the test that
+  /// actually answers the question; until the gate opens <main> is hidden and
+  /// there is none.
+  isVisible() {
+    return this.el.getClientRects().length > 0;
+  },
+
+  /// Plays the current slide's entrance, once per page load. A hidden element
+  /// runs no animations, so while the envelope is still closed this does
+  /// nothing and the gate calls back in once it has revealed the deck — a hold
+  /// started at init would expire before the guest ever saw the slide.
+  startIntro() {
+    if (!this.isVisible()) return;
+
+    const slide = this.slides[this.index];
+    const spec = this.INTROS[slide.dataset.slide];
+    if (!spec || this.introPlayed.has(this.index)) return;
+    this.introPlayed.add(this.index);
+
+    slide.classList.add("slide--intro");   // never removed: one play per load
+    if (this.reduceMotion) return;
+
+    const last = slide.querySelector(spec.last);
+    if (!last) return;
+
+    this.introLock = true;
+    clearTimeout(this.introTimer);
+
+    const release = () => {
+      if (!this.introLock) return;
+      clearTimeout(this.introTimer);
+      this.introLock = false;
+      this.updateHint();
+    };
+
+    const onEnd = (e) => {
+      if (e.target !== last) return;
+      last.removeEventListener("animationend", onEnd);
+      const tail = spec.after ? spec.after() : 0;
+      clearTimeout(this.introTimer);
+      if (tail > 0) this.introTimer = setTimeout(release, tail);
+      else release();
+    };
+    last.addEventListener("animationend", onEnd);
+
+    // animationend never arrives if the animation is dropped or throttled away
+    // (a backgrounded tab), so every hold has a ceiling.
+    this.introTimer = setTimeout(release, this.INTRO_MAX);
+  },
+
+  /// The same burst the quiz throws for a right answer, a few times over.
+  /// Returns nothing on purpose: the deck is not held for it, so the later
+  /// bursts land while the guest is already moving on. Silently does nothing
+  /// if the CDN script never loaded.
+  throwFlowers(times) {
+    if (typeof confetti !== "function") return;
+    for (let i = 0; i < times; i++) {
+      setTimeout(
+        () => confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 } }),
+        i * this.FLOWER_GAP,
+      );
+    }
   },
 
   /// A centred flex column clips its own overflow, so anything taller than the
@@ -91,7 +182,7 @@ const deck = {
 
   go(index) {
     const next = Math.max(0, Math.min(this.slides.length - 1, index));
-    if (next === this.index || this.locked) return;
+    if (next === this.index || this.locked || this.introLock) return;
 
     this.index = next;
     this.locked = true;
@@ -125,10 +216,15 @@ const deck = {
       slide.setAttribute("aria-hidden", i === this.index ? "false" : "true");
     });
 
-    if (this.hint) {
-      this.hint.classList.toggle("deck__hint--show", this.index < this.slides.length - 1);
-      this.hint.classList.toggle("deck__hint--first", this.index === 0);
-    }
+    this.startIntro();
+    this.updateHint();
+  },
+
+  updateHint() {
+    if (!this.hint) return;
+    const more = this.index < this.slides.length - 1;
+    this.hint.classList.toggle("deck__hint--show", more && !this.introLock);
+    this.hint.classList.toggle("deck__hint--first", this.index === 0);
   },
 
   onWheel(e) {
@@ -164,7 +260,7 @@ const deck = {
   },
 
   onKey(e) {
-    if (this.el.offsetParent === null) return;
+    if (!this.isVisible()) return;   // same fixed-position trap as startIntro()
 
     const tag = e.target?.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -213,7 +309,7 @@ function bindEnvelope() {
 
       requestAnimationFrame(() => {
         deck.slides.forEach((slide) => deck.markOverflow(slide));
-        deck.apply(false);
+        deck.apply(false);   // the slide-1 entrance starts now that it is visible
       });
 
       // Boot the wish toast cycle after a delay

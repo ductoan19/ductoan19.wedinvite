@@ -13,6 +13,7 @@
   --sage-soft: #d4dec7;
   --seal: #a96b3b;
   --seal-soft: #c08758;
+  --heart: #c1272d;   /* deep wedding red — a pure red fights the sage palette */
   --ink: #1a1a1a;
   --ink-soft: #5c5c5c;
   --ink-faint: #8a8a8a;
@@ -1692,7 +1693,17 @@ body { font-size: 1.68rem; }
   margin-top: 1.2rem;
 }
 
+/* `width: 100%` is load-bearing. With width left auto, the grid stretches the
+   item, the ratio turns that into a height, and the dvh `max-height` cap then
+   clamps the height — but because the width was auto, the clamp transfers back
+   through the ratio and shrinks the width too. The wide item lost more than the
+   two below it (its 4/3 ratio gives up more width per pixel of height than
+   their 3/4), so on a phone the top photo came out narrower than the pair under
+   it while a tall desktop, which never hits the cap, looked right. A definite
+   width takes the transfer out: the cap only ever crops height, and the
+   background is `cover`, so cropping costs nothing. */
 .album-grid__item {
+  width: 100%;
   aspect-ratio: 3 / 4;
   background-size: cover;
   background-position: center;
@@ -1889,10 +1900,10 @@ body { font-size: 1.68rem; }
   .slide__inner .album-grid__item { max-height: 31dvh; }
 }
 
-/* Six FAQ rows plus a heading is the tightest text slide; trim it further. */
+/* Five FAQ rows plus a heading is the tightest text slide; trim it further. */
 .slide--13 .section__title { font-size: clamp(2.1rem, 7.4vw, 2.3rem); }
 .slide--13 .rule { margin-top: 0.8rem; margin-bottom: 1rem; }
-.slide--13 .faq__item { padding: 0.38rem 0; }
+.slide--13 .faq__item { padding: 0.38rem 0.5rem; }
 .slide--13 .faq__item summary { font-size: 1.104rem; }
 .slide--13 .eyebrow { font-size: 0.936rem; }
 
@@ -1991,7 +2002,7 @@ body { font-size: 1.68rem; }
 
 @media (max-height: 860px) {
   .slide--13 .faq__item summary { font-size: 0.92rem; }
-  .slide--13 .faq__item { padding: 0.16rem 0; }
+  .slide--13 .faq__item { padding: 0.16rem 0.2rem; }
   .slide--13 .section__title { font-size: clamp(1.6rem, 6.6vw, 2rem); }
   .slide--13 .rule { margin-top: 0.6rem; margin-bottom: 0.8rem; }
 }
@@ -2071,4 +2082,288 @@ body { font-size: 1.68rem; }
 .seal {
   width: min(78px, 8.2dvh);
   height: min(78px, 8.2dvh);
+}
+
+/* =========================================================
+   SLIDE INTROS — one play per page load
+   deck.startIntro() adds `slide--intro` the first time a slide is shown and
+   never removes it, so scrolling back does not replay the entrance (and does
+   not make the guest sit through the deck hold again). The class also means the
+   slide reads normally if it never lands — no JS at all leaves nothing hidden.
+   The deck is held until the last beat here has finished; the JS knows which
+   element that is (INTROS in app.js), so retiming a closing beat means
+   checking that table too.
+   ========================================================= */
+@keyframes intro-settle {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes intro-drop {
+  from { opacity: 0; transform: translate3d(0, -70px, 0); }
+  55%  { opacity: 1; }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes intro-from-left {
+  from { opacity: 0; transform: translate3d(-72px, 0, 0); }
+  55%  { opacity: 1; }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes intro-from-right {
+  from { opacity: 0; transform: translate3d(72px, 0, 0); }
+  55%  { opacity: 1; }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes intro-pop {
+  from { opacity: 0; transform: scale(0.4); }
+  68%  { opacity: 1; transform: scale(1.16); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes intro-fade {
+  from { opacity: 0; transform: translate3d(0, 9px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes intro-fade-flat {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes intro-rise {
+  from { opacity: 0; transform: translate3d(0, 38px, 0); }
+  60%  { opacity: 1; }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes intro-blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.18; }
+}
+
+@keyframes intro-zoom-out {
+  from { opacity: 0; transform: scale(1.18); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* A short, steep drop — the countdown units land rather than glide. */
+@keyframes intro-drop-fast {
+  from { opacity: 0; transform: translate3d(0, -46px, 0); }
+  45%  { opacity: 1; }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ===== Slide 1 — the portrait settles, "Lễ Thành Hôn" drops in from above,
+   the two families fly in from the right (Nhà Trai a beat before Nhà Gái), and
+   the announcement line closes it. ===== */
+
+/* deck-float owns this element's transform once the entrance hands over, so it
+   is redeclared with a matching delay rather than overridden. */
+.slide--1.slide--intro .reveal__frame {
+  animation: intro-settle 910ms cubic-bezier(0.22, 0.8, 0.3, 1) both,
+             deck-float 6.5s ease-in-out 910ms infinite;
+}
+
+.slide--1.slide--intro .lethanhhon__stack {
+  animation: intro-drop 940ms cubic-bezier(0.2, 0.86, 0.28, 1) 340ms both;
+}
+
+.slide--1.slide--intro .lethanhhon__pill {
+  animation: intro-drop 940ms cubic-bezier(0.2, 0.86, 0.28, 1) 550ms both;
+}
+
+.slide--1.slide--intro .lethanhhon__family--groom {
+  animation: intro-from-right 860ms cubic-bezier(0.2, 0.86, 0.28, 1) 1170ms both;
+}
+
+.slide--1.slide--intro .lethanhhon__family--bride {
+  animation: intro-from-right 860ms cubic-bezier(0.2, 0.86, 0.28, 1) 1640ms both;
+}
+
+/* Closing beat — deck.INTROS[1].last waits on this one. */
+.slide--1.slide--intro .lethanhhon__bao {
+  animation: intro-fade 1010ms ease-out 2570ms both;
+}
+
+/* ===== Slide 2 — the names fly in from either side, the heart pops between
+   them, the portrait fades up, and then deck.throwFlowers() takes over. ===== */
+.slide--2.slide--intro .names__side--groom {
+  animation: intro-from-left 860ms cubic-bezier(0.2, 0.86, 0.28, 1) 200ms both;
+}
+
+.slide--2.slide--intro .names__side--bride {
+  animation: intro-from-right 860ms cubic-bezier(0.2, 0.86, 0.28, 1) 200ms both;
+}
+
+.slide--2.slide--intro .names__heart {
+  animation: intro-pop 720ms cubic-bezier(0.2, 0.9, 0.3, 1.2) 780ms both;
+}
+
+/* Opacity only, so deck-float keeps the transform to itself and needs no
+   handover delay. Closing beat — deck.INTROS[2].last waits on this one. */
+.slide--2.slide--intro .names__photo {
+  animation: intro-fade-flat 900ms ease-out 1300ms both,
+             deck-float 6.5s ease-in-out infinite;
+}
+
+/* ===== Slide 4 (personalised invitations only) — the five lines roll up from
+   below one after another, a fixed 210ms apart so it reads as one wave rather
+   than five separate entrances. ===== */
+.slide--4.slide--intro .eyebrow {
+  animation: intro-rise 900ms cubic-bezier(0.2, 0.86, 0.28, 1) 200ms both;
+}
+
+.slide--4.slide--intro .section__title {
+  animation: intro-rise 900ms cubic-bezier(0.2, 0.86, 0.28, 1) 410ms both;
+}
+
+.slide--4.slide--intro .rule {
+  animation: intro-rise 900ms cubic-bezier(0.2, 0.86, 0.28, 1) 620ms both;
+}
+
+.slide--4.slide--intro .invite-card__guest {
+  animation: intro-rise 900ms cubic-bezier(0.2, 0.86, 0.28, 1) 830ms both;
+}
+
+/* Closing beat — deck.INTROS[4].last waits on this one. */
+.slide--4.slide--intro .invite-card__line {
+  animation: intro-rise 900ms cubic-bezier(0.2, 0.86, 0.28, 1) 1040ms both;
+}
+
+/* ===== Slide 5 — the heading rises, then Nhà Trai and Nhà Gái slide in
+   together from opposite sides, and both "Xem chỉ đường" links blink to say
+   they can be tapped. The venues are in document order, so nth-child is the
+   side. ===== */
+.slide--5.slide--intro .eyebrow {
+  animation: intro-rise 620ms cubic-bezier(0.2, 0.86, 0.28, 1) 80ms both;
+}
+
+.slide--5.slide--intro .section__title {
+  animation: intro-rise 620ms cubic-bezier(0.2, 0.86, 0.28, 1) 200ms both;
+}
+
+.slide--5.slide--intro .rule {
+  animation: intro-rise 620ms cubic-bezier(0.2, 0.86, 0.28, 1) 320ms both;
+}
+
+/* Closing beat — deck.INTROS[5].last waits on a `.venues__item`, so the deck
+   is freed as soon as the two cards have landed. Both share the timing; the JS
+   watches the first, and the blink below bubbles through it, which is why the
+   JS checks the event target. */
+.slide--5.slide--intro .venues__item:nth-child(1) {
+  animation: intro-from-left 800ms cubic-bezier(0.2, 0.86, 0.28, 1) 420ms both;
+}
+
+.slide--5.slide--intro .venues__item:nth-child(2) {
+  animation: intro-from-right 800ms cubic-bezier(0.2, 0.86, 0.28, 1) 420ms both;
+}
+
+/* Runs after the deck is already free — the links keep asking to be tapped
+   while the guest reads on. */
+.slide--5.slide--intro .event__map {
+  animation: intro-blink 560ms ease-in-out 1320ms 3 both;
+}
+
+/* ===== Slide 6 — the venue card and the calendar zoom back to size. ===== */
+.slide--6.slide--intro .event__venues {
+  animation: intro-zoom-out 780ms cubic-bezier(0.2, 0.86, 0.28, 1) 200ms both;
+}
+
+/* Closing beat — deck.INTROS[6].last waits on this one. The day cells app.js
+   injects carry their own pulse; those animationend events bubble up to here,
+   which is why the JS checks the event target. */
+.slide--6.slide--intro .calendar {
+  animation: intro-zoom-out 780ms cubic-bezier(0.2, 0.86, 0.28, 1) 420ms both;
+}
+
+/* ===== Slide 7 — the portrait lifts in from below, then Ngày / Giờ / Phút /
+   Giây drop in from above in quick succession, and the tagline closes it. ===== */
+.slide--7.slide--intro .countdown-section__heading {
+  animation: intro-rise 620ms cubic-bezier(0.2, 0.86, 0.28, 1) 100ms both;
+}
+
+/* deck-float owns the transform once the entrance hands over, so it is
+   redeclared with a matching delay rather than overridden. */
+.slide--7.slide--intro .countdown-section__photo {
+  animation: intro-rise 780ms cubic-bezier(0.2, 0.86, 0.28, 1) 250ms both,
+             deck-float 6.5s ease-in-out 1030ms infinite;
+}
+
+.slide--7.slide--intro .countdown__cell {
+  animation: intro-drop-fast 420ms cubic-bezier(0.3, 0.9, 0.35, 1) both;
+}
+
+.slide--7.slide--intro .countdown__cell:nth-child(1) { animation-delay: 1100ms; }
+.slide--7.slide--intro .countdown__cell:nth-child(2) { animation-delay: 1230ms; }
+.slide--7.slide--intro .countdown__cell:nth-child(3) { animation-delay: 1360ms; }
+.slide--7.slide--intro .countdown__cell:nth-child(4) { animation-delay: 1490ms; }
+
+/* Closing beat — deck.INTROS[7].last waits on this one. */
+.slide--7.slide--intro .countdown-section__tagline {
+  animation: intro-fade 620ms ease-out 1800ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide--1.slide--intro .reveal__frame,
+  .slide--1.slide--intro .lethanhhon__stack,
+  .slide--1.slide--intro .lethanhhon__pill,
+  .slide--1.slide--intro .lethanhhon__family--groom,
+  .slide--1.slide--intro .lethanhhon__family--bride,
+  .slide--1.slide--intro .lethanhhon__bao,
+  .slide--2.slide--intro .names__side--groom,
+  .slide--2.slide--intro .names__side--bride,
+  .slide--2.slide--intro .names__heart,
+  .slide--2.slide--intro .names__photo,
+  .slide--4.slide--intro .eyebrow,
+  .slide--4.slide--intro .section__title,
+  .slide--4.slide--intro .rule,
+  .slide--4.slide--intro .invite-card__guest,
+  .slide--4.slide--intro .invite-card__line,
+  .slide--5.slide--intro .eyebrow,
+  .slide--5.slide--intro .section__title,
+  .slide--5.slide--intro .rule,
+  .slide--5.slide--intro .venues__item:nth-child(1),
+  .slide--5.slide--intro .venues__item:nth-child(2),
+  .slide--5.slide--intro .event__map,
+  .slide--6.slide--intro .event__venues,
+  .slide--6.slide--intro .calendar,
+  .slide--7.slide--intro .countdown-section__heading,
+  .slide--7.slide--intro .countdown-section__photo,
+  .slide--7.slide--intro .countdown__cell,
+  .slide--7.slide--intro .countdown-section__tagline { animation: none; }
+}
+
+/* =========================================================
+   SLIDE 2 — the two names either side of a heart
+   Both sides take half the row (flex: 1 1 0) so the heart sits on the real
+   centre line even though "Đức Toàn" and "Công Ngân" are not the same width.
+   ========================================================= */
+.names__duo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: clamp(0.5rem, 3vw, 1.1rem);
+}
+
+.names__side {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.04;
+}
+
+.names__side--groom { align-items: flex-end; text-align: right; }
+.names__side--bride { align-items: flex-start; text-align: left; }
+
+.names__heart {
+  flex: 0 0 auto;
+  font-family: var(--font-serif);
+  font-size: 0.46em;
+  line-height: 1;
+  color: var(--heart);
 }
