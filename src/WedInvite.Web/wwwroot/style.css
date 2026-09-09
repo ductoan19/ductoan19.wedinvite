@@ -1564,6 +1564,7 @@ body { font-size: 1.68rem; }
   height: 2px;
   background: rgba(31, 58, 46, 0.12);
   z-index: 42;
+  pointer-events: none;   /* decorative, and it spans the full width of the top edge */
 }
 
 .deck__progress-bar {
@@ -1605,8 +1606,12 @@ body { font-size: 1.68rem; }
   pointer-events: none;
 }
 
-.deck__hint--show { opacity: 0.72; pointer-events: auto; }
-.deck__hud .deck__hint { pointer-events: auto; }
+/* Only the visible hint takes input. `.deck__hud .deck__hint` used to turn
+   pointer-events back on unconditionally, and being two classes it beat the
+   `none` on `.deck__hint` — so an invisible button sat over the bottom of every
+   slide, hit-testable, swallowing wheel events aimed at the deck. */
+.deck__hint--show { opacity: 0.72; }
+.deck__hud .deck__hint--show { pointer-events: auto; }
 
 .deck__hint-text {
   font-family: var(--font-display);

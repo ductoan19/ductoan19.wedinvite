@@ -83,9 +83,13 @@ const deck = {
   el: null, track: null, hud: null, hint: null,
   slides: [], index: 0, locked: false,
   wheelAcc: 0, touchY: null, touchAt: 0,
+  armed: true, rearmTimer: null, pending: 0,
   introLock: false, introPlayed: null, introTimer: null, reduceMotion: false,
   TRANSITION: 520,
   WHEEL_THRESHOLD: 28,
+  // 8 was tried and let the tail take a second slide; 12 is the tested floor.
+  PUSH_FLOOR: 12,       // a real push opens well above this; a fading tail is below it
+  MOVE_COOLDOWN: 700,   // by which point a tail is far under PUSH_FLOOR
   SWIPE_THRESHOLD: 45,
   EDGE_SLACK: 2,
   INTRO_MAX: 6000,
@@ -96,6 +100,11 @@ const deck = {
   // personalised invitation and every later slide keeps its own number.
   // The deck holds still and the "cuộn để xem tiếp" hint stays hidden until
   // the intro is done, so nobody scrolls past a beat before it has landed.
+  // An entry with no `last` plays its animation without holding the deck. Only
+  // the three slides that were actually asked to gate scrolling do: holding on
+  // every one of them stacked 1.2-3.6s walls back to back over the first six
+  // slides, which reads as the deck being broken rather than as a flourish.
+  //
   // `last` is the element whose closing animation ends the CSS part (the
   // timings live in "SLIDE INTROS" in style.css); `after` is extra
   // choreography that runs once that animation ends. If it returns a number of
@@ -105,10 +114,10 @@ const deck = {
   INTROS: {
     1: { last: ".lethanhhon__bao" },
     2: { last: ".names__photo", after: () => deck.throwFlowers(3) },
-    4: { last: ".invite-card__line" },
+    4: {},
     5: { last: ".venues__item" },
-    6: { last: ".calendar" },
-    7: { last: ".countdown-section__tagline" },
+    6: {},
+    7: {},
   },
 
   init() {
@@ -130,12 +139,18 @@ const deck = {
       this.apply(false);
     });
 
-    this.el.addEventListener("wheel", (e) => this.onWheel(e), { passive: false });
+    // On window, not on .deck. The progress bar and the HUD are siblings of
+    // .deck, not children, so a wheel event over either of them never bubbled
+    // to a listener on .deck — parking the pointer on the 2px bar at the top or
+    // on the hint button at the bottom left the deck dead until the pointer
+    // moved off. Whether scrolling worked depended on where the pointer sat.
+    window.addEventListener("wheel", (e) => this.onWheel(e), { passive: false });
     this.el.addEventListener("touchstart", (e) => this.onTouchStart(e), { passive: true });
     this.el.addEventListener("touchend", (e) => this.onTouchEnd(e), { passive: true });
     document.addEventListener("keydown", (e) => this.onKey(e));
     if (this.hint) this.hint.addEventListener("click", () => this.go(this.index + 1));
 
+    this.pending = 0;
     this.introPlayed = new Set();
     this.reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -163,7 +178,7 @@ const deck = {
     this.introPlayed.add(this.index);
 
     slide.classList.add("slide--intro");   // never removed: one play per load
-    if (this.reduceMotion) return;
+    if (this.reduceMotion || !spec.last) return;
 
     const last = slide.querySelector(spec.last);
     if (!last) return;
@@ -176,6 +191,13 @@ const deck = {
       clearTimeout(this.introTimer);
       this.introLock = false;
       this.updateHint();
+
+      // Honour a scroll made while the deck was held.
+      if (this.pending) {
+        const direction = this.pending;
+        this.pending = 0;
+        this.go(this.index + direction);
+      }
     };
 
     const onEnd = (e) => {
@@ -237,9 +259,19 @@ const deck = {
       : inner.scrollTop > this.EDGE_SLACK;
   },
 
+  /// Returns true only if the deck actually moved, so a caller can tell a move
+  /// from a refusal instead of assuming one happened.
   go(index) {
     const next = Math.max(0, Math.min(this.slides.length - 1, index));
-    if (next === this.index || this.locked || this.introLock) return;
+    if (next === this.index || this.locked) return false;
+
+    // Held by an intro: remember which way they asked to go and do it the
+    // moment the hold ends. Dropping it meant every input made during those
+    // seconds was wasted and had to be repeated.
+    if (this.introLock) {
+      this.pending = next > this.index ? 1 : -1;
+      return false;
+    }
 
     this.index = next;
     this.locked = true;
@@ -249,6 +281,7 @@ const deck = {
       this.locked = false;
       this.wheelAcc = 0;
     }, this.TRANSITION);
+    return true;
   },
 
   apply(animate) {
@@ -285,18 +318,61 @@ const deck = {
     this.hint.classList.toggle("deck__hint--first", this.index === 0);
   },
 
+  /// One gesture moves one slide, decided on delta size and a clock — never on
+  /// the shape of the event stream.
+  ///
+  /// A touchpad flick fires decaying momentum events for a second or more,
+  /// far longer than TRANSITION, so the tail used to outlive the lock, tip the
+  /// threshold again and walk two or three slides. Three readings of the stream
+  /// were tried and each broke differently:
+  ///  - a gap in it means a new push: a frame hitch mid-tail opens the same
+  ///    gap, and the deck jumps two slides.
+  ///  - the delta climbing back up means a new push: Chrome coalesces touchpad
+  ///    events per frame, so a tail's magnitudes fluctuate and every dip reads
+  ///    as a push.
+  ///  - silence means the gesture ended: on a Windows precision touchpad the
+  ///    tail can arrive as an unbroken run of 1px events with no gap anywhere,
+  ///    so it never went quiet, `armed` never came back, and the deck moved one
+  ///    slide per page load. Ignoring the small ones instead only moved the
+  ///    problem: the tail sits above any low floor for about a second, so every
+  ///    slide then sat dead that long before accepting anything.
+  ///
+  /// Neither the size nor the timing of what arrives can say whether a gesture
+  /// is over, so nothing here asks. Only a delta big enough to be a deliberate
+  /// push counts at all, and the rearm is a plain timer off the last move: by
+  /// the time it fires, a tail is far below PUSH_FLOOR and cannot take a second
+  /// slide, while a fresh flick opens well above it and lands at once.
+  /// A mouse is unaffected — a notch is many times PUSH_FLOOR.
   onWheel(e) {
+    if (!this.isVisible()) return;
+    // A dialog does its own scrolling.
+    if (e.target instanceof Element && e.target.closest(".modal:not([hidden])")) return;
+
     const direction = e.deltaY > 0 ? 1 : -1;
     if (this.canScrollInner(direction)) return;   // let the slide scroll itself
 
     e.preventDefault();
-    if (this.locked) return;
+
+    if (Math.abs(e.deltaY) < this.PUSH_FLOOR) return;   // a fading tail, not a push
+    if (this.locked || !this.armed) return;
 
     this.wheelAcc += e.deltaY;
     if (Math.abs(this.wheelAcc) < this.WHEEL_THRESHOLD) return;
 
+    // The intent is spent either way — go() has taken it as a move or buffered
+    // it — but the gesture is only used up if the deck really moved. Spending
+    // `armed` on a refusal threw the whole flick away and made it take two.
     this.wheelAcc = 0;
-    this.go(this.index + direction);
+    if (!this.go(this.index + direction)) return;
+
+    this.armed = false;
+    clearTimeout(this.rearmTimer);
+    this.rearmTimer = setTimeout(() => this.rearm(), this.MOVE_COOLDOWN);
+  },
+
+  rearm() {
+    this.armed = true;
+    this.wheelAcc = 0;
   },
 
   onTouchStart(e) {
