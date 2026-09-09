@@ -676,17 +676,36 @@ const wishToast = {
 
 function bindWishToastClose() { /* per-card close is wired in makeCard() */ }
 
+
 // ===== Runaway "No" RSVP option =====
+// The label dodges a few times, then pleads, and only then lets the guest pick
+// it. Two things the port broke and this has to respect:
+//  - the radio is `name="Attending" value="No"` now that it binds to the
+//    AttendanceStatus enum. Selector attribute values are case-sensitive, so
+//    the old lowercase selector matched nothing and the whole trick silently
+//    stopped being wired up. Hence the `i` flags.
+//  - `.deck__track` carries a transform, which makes it the containing block
+//    for any `position: fixed` descendant. Pinning the label to the viewport
+//    put it a whole deck's worth of translation off screen, so the label now
+//    stays in flow and roams inside its own slide with `transform` only.
 function bindRunawayNo() {
   const form = document.getElementById("rsvp-form");
   if (!form) return;
-  const noRadio = form.querySelector('input[name="attending"][value="no"]');
+  const noRadio = form.querySelector('input[name="attending" i][value="no" i]');
   if (!noRadio) return;
   const noLabel = noRadio.closest(".radio");
-  const noSpan = noLabel.querySelector("span");
+  const noSpan = noLabel?.querySelector("span");
+  if (!noSpan) return;
+
+  // It may only roam where it stays visible: the slide clips its own overflow.
+  const pen = noLabel.closest(".slide__inner") ?? document.documentElement;
   const isTouch = window.matchMedia("(hover: none)").matches;
 
+  const EASE = "transform 0.35s cubic-bezier(.34,1.56,.64,1)";
   const MAX_DODGES = 5;
+  const PAD = 10;
+  const HUD_PAD = 76;   // the slide counter is fixed over the bottom of the slide
+  const TRIES = 14;
   const guiltMessages = [
     "🥺 Bạn chắc chứ?",
     "😢 Thật sự không đến được sao?",
@@ -696,66 +715,65 @@ function bindRunawayNo() {
   let dodgeCount = 0;
   let guiltStep = 0;
   let lastDodgeTime = 0;
+  let dx = 0, dy = 0;
+  let home = null;
 
-  noLabel.style.transition = "transform 0.35s cubic-bezier(.34,1.56,.64,1)";
+  noLabel.style.transition = EASE;
   noLabel.style.willChange = "transform";
 
-  let isPinned = false;
-  function pinFixed() {
-    if (isPinned) return;
-    const r = noLabel.getBoundingClientRect();
-    noLabel.style.position = "fixed";
-    noLabel.style.left = r.left + "px";
-    noLabel.style.top = r.top + "px";
-    noLabel.style.width = r.width + "px";
-    noLabel.style.margin = "0";
-    noLabel.style.zIndex = "9999";
-    isPinned = true;
-  }
+  // Measured once, on the first dodge, while the label is still untransformed —
+  // deriving it back out of a rotated box each time would drift a few pixels a
+  // jump. A resize invalidates it instead.
+  window.addEventListener("resize", () => { home = null; });
 
   function dodge(e) {
-    pinFixed();
-    const rect = noLabel.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const mx = e && e.clientX != null ? e.clientX : cx;
-    const my = e && e.clientY != null ? e.clientY : cy;
+    if (!home) home = noLabel.getBoundingClientRect();
+    noLabel.style.position = "relative";
+    noLabel.style.zIndex = "5";
 
-    const MIN_JUMP = 180;
-    const MAX_TRIES = 12;
-    let dx = 0, dy = 0;
-    for (let i = 0; i < MAX_TRIES; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const mag = MIN_JUMP + Math.random() * 180;
-      const tryDx = Math.cos(angle) * mag;
-      const tryDy = Math.sin(angle) * mag;
-      const newCx = cx + tryDx;
-      const newCy = cy + tryDy;
-      const distFromCursor = Math.hypot(newCx - mx, newCy - my);
-      const padding = 40;
-      if (
-        newCx > rect.width / 2 + padding &&
-        newCx < window.innerWidth - rect.width / 2 - padding &&
-        newCy > rect.height / 2 + padding &&
-        newCy < window.innerHeight - rect.height / 2 - padding &&
-        distFromCursor > MIN_JUMP
-      ) {
-        dx = tryDx; dy = tryDy; break;
-      }
-      dx = tryDx; dy = tryDy;
+    const box = pen.getBoundingClientRect();
+    const span = (lo, hi) => (hi < lo ? [0, 0] : [lo, hi]);
+    const [loX, hiX] = span(box.left + PAD - home.left, box.right - PAD - home.right);
+    const [loY, hiY] = span(box.top + PAD - home.top, box.bottom - HUD_PAD - home.bottom);
+
+    const cx = home.left + home.width / 2;
+    const cy = home.top + home.height / 2;
+    const px = e?.clientX ?? cx;
+    const py = e?.clientY ?? cy;
+    const enough = Math.max(80, Math.min(180, box.width * 0.4));
+
+    // Pick the spot that is furthest from both the pointer and the corner it
+    // just left, so it never appears to hop in place.
+    let best = { x: 0, y: 0, score: -1 };
+    for (let i = 0; i < TRIES; i++) {
+      const x = loX + Math.random() * (hiX - loX);
+      const y = loY + Math.random() * (hiY - loY);
+      const score = Math.min(
+        Math.hypot(cx + x - px, cy + y - py),
+        Math.hypot(x - dx, y - dy),
+      );
+      if (score > best.score) best = { x, y, score };
+      if (score > enough) break;
     }
-    const rot = (Math.random() - 0.5) * 20;
+
+    dx = best.x;
+    dy = best.y;
+    const rot = (Math.random() - 0.5) * 18;
     noLabel.style.transform = `translate(${dx}px, ${dy}px) rotate(${rot}deg)`;
   }
+
   function settle() {
+    dx = 0;
+    dy = 0;
     noLabel.style.transform = "";
     noLabel.style.position = "";
-    noLabel.style.left = "";
-    noLabel.style.top = "";
-    noLabel.style.width = "";
-    noLabel.style.margin = "";
     noLabel.style.zIndex = "";
-    isPinned = false;
+  }
+
+  function flee(e) {
+    dodgeCount++;
+    dodge(e);
+    if (dodgeCount >= MAX_DODGES) setTimeout(settle, 700);
   }
 
   if (!isTouch) {
@@ -764,20 +782,17 @@ function bindRunawayNo() {
       const now = performance.now();
       if (now - lastDodgeTime < 200) return;
       lastDodgeTime = now;
-      dodgeCount++;
-      dodge(e);
-      if (dodgeCount >= MAX_DODGES) setTimeout(settle, 700);
+      flee(e);
     });
   }
 
   noLabel.addEventListener("click", (e) => {
     if (dodgeCount < MAX_DODGES) {
       e.preventDefault();
-      dodgeCount++;
-      dodge(e);
-      if (dodgeCount >= MAX_DODGES) setTimeout(settle, 700);
+      flee(e);
       return;
     }
+    // Out of dodges: plead once per click, then let the answer through.
     if (guiltStep >= guiltMessages.length - 1) {
       noSpan.textContent = guiltMessages[guiltMessages.length - 1];
       return;
