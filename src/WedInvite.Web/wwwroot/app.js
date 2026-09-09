@@ -14,16 +14,17 @@ document.addEventListener("DOMContentLoaded", () => {
   bindWishToastClose();
   buildCalendar();
   aurora.init();
+  aurora.watchScroll();
   deck.init();
 });
 
 
-// ===== Aurora — the fixed colour field behind the deck =====
-// The background is one layer now, not one per slide. Every time the deck moves
-// the blobs are thrown somewhere else, so scrolling shifts the colour of the
-// page instead of cutting from one picture to the next. CSS gives each blob a
-// long transform transition and centres it on the layer's origin, so all this
-// has to do is name a point per blob in viewport pixels.
+// ===== Aurora — the fixed colour field behind the page =====
+// The background is one fixed layer. The blobs are thrown somewhere else as the
+// page scrolls, so travelling down it shifts the colour of the whole page
+// rather than sitting on one still picture. CSS gives each blob a long
+// transform transition and centres it on the layer's origin, so all this has to
+// do is name a point per blob in viewport pixels.
 const aurora = {
   blobs: [],
   reduceMotion: false,
@@ -36,11 +37,29 @@ const aurora = {
     this.scatter();
   },
 
-  /// Called on every slide change. Held back under reduced motion: the field is
-  /// placed once at load and then left alone.
+  /// Held back under reduced motion: the field is placed once at load and then
+  /// left alone.
   drift() {
     if (this.reduceMotion) return;
     this.scatter();
+  },
+
+  /// Sampled once a frame at most. A scroll listener fires far more often than
+  /// five blobs need to be moved, and each move starts a 2.4s transition
+  /// anyway.
+  /// On the plain page. In deck mode the page never scrolls — deck.apply()
+  /// calls drift() on every slide change instead — so this listener stays
+  /// silent there by construction.
+  watchScroll() {
+    let queued = false;
+    window.addEventListener("scroll", () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        this.drift();
+      });
+    }, { passive: true });
   },
 
   /// Re-place every blob, keeping each one as far from the ones already placed
@@ -74,11 +93,19 @@ const aurora = {
 };
 
 
-// ===== Deck =====
-// The invitation is a stack of full-screen slides. One wheel notch, one swipe or
-// one arrow key moves exactly one slide. A slide taller than the viewport scrolls
-// its own content first and only advances once that content is at the edge —
-// without that, the RSVP form and the wish wall would be unreachable.
+// ===== Deck — a slide deck, for pointing devices only =====
+// The document is a plain scrolling page. On a machine with a mouse this turns
+// it into a stack of full-screen slides: one wheel notch, one swipe or one
+// arrow key moves exactly one slide, and a slide taller than the viewport
+// scrolls its own content first, only advancing at the edge — without that the
+// RSVP form and the wish wall would be unreachable.
+//
+// It builds its own wrappers and HUD at runtime rather than having them in the
+// view, so the markup stays a plain document: a phone, a tablet and a browser
+// with no JS all get the scrolling page and never load any of this.
+// `enabled()` is the whole test — a pointer that is fine and can hover. That is
+// a mouse or a trackpad, which is what the gesture handling is written for; an
+// iPad with a trackpad answers yes, and gets the deck, which is intended.
 const deck = {
   el: null, track: null, hud: null, hint: null,
   slides: [], index: 0, locked: false,
@@ -120,14 +147,52 @@ const deck = {
     7: {},
   },
 
-  init() {
-    this.el = document.getElementById("deck");
-    if (!this.el) return;
+  enabled() {
+    return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  },
 
+  /// Wraps the sections into a deck and hangs the HUD off the page. Nothing
+  /// here exists in the view, so a touch device is left with the document as
+  /// written.
+  build() {
+    const content = document.getElementById("content");
+    const sections = Array.from(content.querySelectorAll(".section-block"));
+    if (!content || !sections.length) return false;
+
+    const deckEl = document.createElement("div");
+    deckEl.className = "deck";
+    deckEl.id = "deck";
+    const track = document.createElement("div");
+    track.className = "deck__track";
+    track.id = "deck-track";
+    deckEl.appendChild(track);
+    content.insertBefore(deckEl, sections[0]);
+    sections.forEach((s) => track.appendChild(s));
+
+    content.insertAdjacentHTML("beforeend", `
+      <div class="deck__progress"><span class="deck__progress-bar" id="deck-progress"></span></div>
+      <div class="deck__hud" id="deck-hud">
+        <button type="button" class="deck__hint" id="deck-hint" aria-label="Trang tiếp">
+          <span class="deck__hint-text">Cuộn để xem tiếp</span>
+          <span class="deck__hint-arrow" aria-hidden="true"></span>
+        </button>
+        <p class="deck__counter" aria-live="polite">
+          <span id="deck-current">1</span><span class="deck__slash">/</span><span id="deck-total">1</span>
+        </p>
+      </div>`);
+
+    document.documentElement.classList.add("deck-mode");
+    return true;
+  },
+
+  init() {
+    if (!this.enabled() || !this.build()) return;
+
+    this.el = document.getElementById("deck");
     this.track = document.getElementById("deck-track");
     this.hud = document.getElementById("deck-hud");
     this.hint = document.getElementById("deck-hint");
-    this.slides = Array.from(this.track.querySelectorAll(".slide"));
+    this.slides = Array.from(this.track.querySelectorAll(".section-block"));
     if (!this.slides.length) return;
 
     const total = document.getElementById("deck-total");
@@ -232,7 +297,7 @@ const deck = {
   /// A centred flex column clips its own overflow, so anything taller than the
   /// slide is switched to top-aligned and allowed to scroll.
   markOverflow(slide) {
-    const inner = slide.querySelector(".slide__inner");
+    const inner = slide.querySelector(".section-block__inner");
     if (!inner) return;
     inner.classList.remove("slide__inner--top");
     if (inner.scrollHeight > inner.clientHeight + 1) {
@@ -245,7 +310,7 @@ const deck = {
   },
 
   inner(index = this.index) {
-    return this.slides[index]?.querySelector(".slide__inner") ?? null;
+    return this.slides[index]?.querySelector(".section-block__inner") ?? null;
   },
 
   /// True when the active slide can still scroll itself in this direction.
@@ -415,6 +480,7 @@ const deck = {
   },
 };
 
+
 // ===== Envelope gate (taps to break the seal and open) =====
 function bindEnvelope() {
   const envelope = document.getElementById("envelope");
@@ -435,16 +501,20 @@ function bindEnvelope() {
     setTimeout(() => {
       gate.classList.add("gate--hidden");
       content.hidden = false;
+
+      // Only meaningful in deck mode: a hidden element has no boxes, so the
+      // deck could not measure or animate anything until now.
+      if (document.documentElement.classList.contains("deck-mode")) {
+        requestAnimationFrame(() => {
+          deck.remeasure();
+          deck.apply(false);   // the slide-1 entrance starts now that it is visible
+        });
+      }
       musicBtn.classList.add("music-toggle--show");
       bgm.volume = 0.5;
       bgm.play().then(() => {
         musicBtn.classList.add("music-toggle--playing");
       }).catch(() => {});
-
-      requestAnimationFrame(() => {
-        deck.slides.forEach((slide) => deck.markOverflow(slide));
-        deck.apply(false);   // the slide-1 entrance starts now that it is visible
-      });
 
       // Boot the wish toast cycle after a delay
       wishToast.gateOpen = true;
@@ -681,7 +751,7 @@ function bindTabs() {
       for (const panel of panels) {
         panel.hidden = panel.dataset.panel !== key;
       }
-      deck.remeasure();
+      if (deck.slides?.length) deck.remeasure();
     }
 
     for (const tab of tabs) {
@@ -818,10 +888,11 @@ function bindWishToastClose() { /* per-card close is wired in makeCard() */ }
 //    AttendanceStatus enum. Selector attribute values are case-sensitive, so
 //    the old lowercase selector matched nothing and the whole trick silently
 //    stopped being wired up. Hence the `i` flags.
-//  - `.deck__track` carries a transform, which makes it the containing block
-//    for any `position: fixed` descendant. Pinning the label to the viewport
-//    put it a whole deck's worth of translation off screen, so the label now
-//    stays in flow and roams inside its own slide with `transform` only.
+//  - it stays in flow and roams inside its own section with `transform` only.
+//    It used to pin itself to the viewport with `position: fixed`, which broke
+//    the moment an ancestor carried a transform: a transform makes that
+//    ancestor the containing block for fixed descendants, and the label landed
+//    a screenful away. Staying in flow is immune to that either way.
 function bindRunawayNo() {
   const form = document.getElementById("rsvp-form");
   if (!form) return;
@@ -832,7 +903,7 @@ function bindRunawayNo() {
   if (!noSpan) return;
 
   // It may only roam where it stays visible: the slide clips its own overflow.
-  const pen = noLabel.closest(".slide__inner") ?? document.documentElement;
+  const pen = noLabel.closest(".section-block__inner") ?? document.documentElement;
   const isTouch = window.matchMedia("(hover: none)").matches;
 
   const EASE = "transform 0.35s cubic-bezier(.34,1.56,.64,1)";

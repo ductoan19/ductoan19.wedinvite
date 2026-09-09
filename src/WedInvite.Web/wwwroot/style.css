@@ -45,8 +45,8 @@ img { max-width: 100%; display: block; }
 /* =========================================================
    Reusable tokens: section, eyebrow, title, script line, rule
    ========================================================= */
-/* `.content` wraps only fixed layers now (aurora, deck, HUD), so it has no box
-   of its own to pad or paint. */
+/* `.content` paints and pads nothing of its own: the sections inside it own the
+   page rhythm, and `.aurora` behind them owns the ground. */
 .section {
   max-width: 460px;
   margin: 0 auto;
@@ -942,7 +942,7 @@ img { max-width: 100%; display: block; }
 .faq__item summary::after {
   content: "+";
   color: var(--green);
-  font-size: 1.68rem;
+  font-size: 1.344rem;
   font-weight: 300;
   transition: transform 0.2s ease;
 }
@@ -1134,12 +1134,10 @@ img { max-width: 100%; display: block; }
 @media (min-width: 1024px) {
   body { padding: 3rem 0; }
 
-  /* `.content` used to be the invitation itself: a centred 840px paper card
-     with a white ground, a shadow and a gradient hairline across its top. In
-     the deck it holds nothing but fixed layers, so the card had no content to
-     wrap — it rendered as a bare white bar with a gradient edge stranded at the
-     top of the desktop viewport. Nothing replaces it: the aurora is the ground
-     now. */
+  /* `.content` used to be the invitation itself here: a centred 840px paper
+     card with a white ground, a shadow and a gradient hairline across its top.
+     The aurora is the ground now, so the card is gone — a second opaque surface
+     over it would hide the thing it is there to show. */
 
   .section, .lethanhhon, .event, .countdown-section, .album {
     max-width: none;
@@ -1189,8 +1187,11 @@ body { font-size: 1.68rem; }
 .wishes__counter         { font-size: 1.68rem; }
 .wish__name              { font-size: 1rem; }
 .wish__msg               { font-size: 1rem; }
-.faq__item summary       { font-size: 1.68rem; }
-.faq__item p             { font-size: 1.68rem; }
+/* Six rows of question and answer is the densest text on the page, and at the
+   body-copy size the questions read as headings rather than as a list. Down
+   20%; the "+" marker follows so it stays in proportion. */
+.faq__item summary       { font-size: 1.344rem; }
+.faq__item p             { font-size: 1.344rem; }
 .field input,
 .field textarea          { font-size: 1rem; }
 .field span, .field legend { font-size: 0.88rem; }
@@ -1464,181 +1465,130 @@ body { font-size: 1.68rem; }
 }
 
 /* =========================================================
-   DECK — the invitation as full-screen slides
-   One gesture moves one slide; a slide taller than the
-   viewport scrolls internally and only advances at its edge.
+   SECTIONS — the invitation as an ordinary scrolling page
+   No panels, no deck, no gesture handling: sections follow one another in
+   normal flow and the browser scrolls. Elements sit close together on purpose —
+   nothing has to be spaced out to fill a screen of its own, which is what the
+   deck forced and what made the page feel padded out.
+
+   The flat desktop layout in the 768px and 1024px media queries above is live
+   again: the deck used to neutralise it, and that override is gone.
    ========================================================= */
-.deck {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  z-index: 1;
-}
-
-.deck__track {
-  height: 100%;
-  will-change: transform;
-  transition: transform 0.5s cubic-bezier(0.4, 0.02, 0.2, 1);
-}
-
-.slide {
+.section-block {
   position: relative;
-  height: 100vh;
-  height: 100dvh;
-  overflow: hidden;
-  isolation: isolate;
 }
 
-/* Slides paint no background of their own any more: each used to carry a faint
-   photo under a cream-to-sage wash, which made the background jump on every
-   move. The fixed `.aurora` field behind the deck is the background now, so a
-   slide must stay transparent for it to show through. */
-
-.slide__inner {
-  height: 100%;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  padding: 3.2rem 1.1rem 6.6rem;
-  scrollbar-width: none;
+.section-block__inner {
+  padding: 3.4rem 1.1rem;
 }
 
 /* One column wrapper rather than auto margins on each child. Auto margins were
    cancelled by any base rule using a `margin` shorthand, which pinned that
    element to the left — invisible on a phone, where the column is already the
    full width, and obvious on a desktop. */
-.slide__content {
-  flex: 0 0 auto;
+.section-block__col {
   width: 100%;
   max-width: 460px;
-}
-
-/* The per-slide mist under the HUD is gone. It used to disappear into the
-   slide's own cream-to-sage background; over the transparent slide it became a
-   6.5rem light band, and because every slide carried one, the band showed at
-   the seam on every move. The counter pill and the hint carry their own
-   background, and `.slide__inner` already keeps 6.6rem of padding clear of the
-   HUD, so nothing needed it. */
-
-.slide__inner::-webkit-scrollbar { display: none; }
-
-/* Content that overflows must sit at the top, not be centred and clipped. */
-.slide__inner--top { justify-content: flex-start; }
-
-/* Sections no longer own the page rhythm — the slide does. */
-.deck .section {
-  padding: 0;
-  max-width: 460px;
-  width: 100%;
   margin: 0 auto;
+  text-align: center;
+}
+
+/* 460px is a phone-width column; on a desktop it left the page a narrow ribbon
+   down the middle and squeezed the three-column parents block into wrapping.
+   The old flat layout widened its content at these breakpoints and this
+   restores that, which is also just what an ordinary page should do. */
+@media (min-width: 768px) {
+  .section-block__col { max-width: 620px; }
+  .section-block__inner { padding: 4rem 1.5rem; }
+}
+
+@media (min-width: 1024px) {
+  .section-block__col { max-width: 760px; }
+}
+
+/* One width for everything in the column.
+   Each of these carries its own pixel max-width from the flat design — 420 for
+   the forms, 520 for the FAQ, 360 for the photo, 320 for a tag — so side by
+   side down the page the blocks stepped in and out and nothing lined up. The
+   deck used to flatten them all to its own column; that override went with it.
+   `.section-block__col` is the single source of width now, and these fill it. */
+.section-block__col .section,
+.section-block__col .lethanhhon,
+.section-block__col .invite-card,
+.section-block__col .names__photo,
+.section-block__col .names__pair,
+.section-block__col .event__date,
+.section-block__col .calendar,
+.section-block__col .countdown,
+.section-block__col .countdown-section__photo,
+.section-block__col .album__pair,
+.section-block__col .album__big,
+.section-block__col .album__tag,
+.section-block__col .section__tagline,
+.section-block__col .gift__text,
+.section-block__col .form,
+.section-block__col .wishes-list,
+.section-block__col .faq {
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* The section wrapper's own padding would inset it from the column edge, and
+   the column already has the page's side padding. */
+.section-block__col .section {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Auto side margins on every child, because any base rule using a `margin`
+   shorthand sets the sides to 0 and pins that element to the left. Invisible on
+   a phone, where the column is already the full width, and obvious on a
+   desktop — it is what pushed the countdown, the album caption and the
+   thank-you text off centre before. */
+.section-block__col > * {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* `.lethanhhon` is a three-column grid — the vertical script, the 囍 pill, then
+   the parents — and the first two are `auto`, so they take what they need and
+   the parents get whatever is left. Its own 1.5rem side padding plus two
+   1.5rem gaps spend 78px of a 355px column on a phone, which left the parents
+   125px and broke every name onto one word per line. The deck used to cancel
+   that padding and tighten the gap; the override went with the deck, and this
+   is the part of it that was doing real work. */
+.lethanhhon {
+  max-width: 100%;
+  padding: 1.4rem 0 1rem;
+  gap: 0.85rem;
+}
+
+/* Below this there is no honest way to fit three columns: the script and the
+   pill are `auto`, so whatever they need comes off the parents, and the names
+   are the longest strings on the page. The deck squeezed all three onto a
+   phone by shaving the script's font size and every gap; that is a lot of
+   micro-tuning to keep a layout that does not fit. The pair goes on its own
+   row instead and gets the full column. */
+@media (max-width: 560px) {
+  .lethanhhon {
+    grid-template-columns: auto auto;
+    justify-content: center;
+    row-gap: 1.1rem;
+  }
+
+  .lethanhhon__parents {
+    grid-column: 1 / -1;
+  }
 }
 
 
-/* ===== HUD: progress bar + n/total ===== */
-.deck__hud {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 40;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.45rem;
-  padding-bottom: 0.75rem;
-}
-
-.deck__progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background: rgba(31, 58, 46, 0.12);
-  z-index: 42;
-  pointer-events: none;   /* decorative, and it spans the full width of the top edge */
-}
-
-.deck__progress-bar {
-  display: block;
-  height: 100%;
-  width: 0;
-  background: var(--green);
-  transition: width 0.5s cubic-bezier(0.4, 0.02, 0.2, 1);
-}
-
-.deck__counter {
-  font-family: var(--font-display);
-  font-size: 0.888rem;
-  letter-spacing: 0.22em;
-  color: var(--green);
-  background: rgba(253, 248, 242, 0.82);
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  padding: 0.28rem 0.75rem;
-  margin: 0;
-  backdrop-filter: blur(4px);
-}
-
-.deck__slash { opacity: 0.45; margin: 0 0.28em; }
-
-/* ===== Scroll hint ===== */
-.deck__hint {
-  z-index: 41;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.4rem;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  color: var(--green);
-  opacity: 0;
-  transition: opacity 0.5s ease;
-  pointer-events: none;
-}
-
-/* Only the visible hint takes input. `.deck__hud .deck__hint` used to turn
-   pointer-events back on unconditionally, and being two classes it beat the
-   `none` on `.deck__hint` — so an invisible button sat over the bottom of every
-   slide, hit-testable, swallowing wheel events aimed at the deck. */
-.deck__hint--show { opacity: 0.72; }
-.deck__hud .deck__hint--show { pointer-events: auto; }
-
-.deck__hint-text {
-  font-family: var(--font-display);
-  font-size: 0.768rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  display: none;
-}
-
-/* The words are guidance; only the first slide needs them. */
-.deck__hint--first .deck__hint-text { display: block; }
-
-.deck__hint-arrow {
-  width: 9px;
-  height: 9px;
-  border-right: 1.5px solid var(--green);
-  border-bottom: 1.5px solid var(--green);
-  transform: rotate(45deg);
-  animation: deck-bob 1.7s ease-in-out infinite;
-}
-
-@keyframes deck-bob {
-  0%, 100% { transform: rotate(45deg) translate(0, 0); }
-  50%      { transform: rotate(45deg) translate(3px, 3px); }
-}
-
-/* ===== Album grids ===== */
+/* =========================================================
+   Album grids
+   Component, not deck furniture — it only lived in the deck section by
+   accident, and went out with it. Without `aspect-ratio` and `cover` the items
+   are empty divs with no height, so the photographs vanished entirely.
+   ========================================================= */
 .album-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1672,105 +1622,9 @@ body { font-size: 1.68rem; }
 
 .album__tag--top { margin-bottom: 0.4rem; }
 
-@media (prefers-reduced-motion: reduce) {
-  .deck__track { transition: none; }
-  .deck__progress-bar { transition: none; }
-  .deck__hint-arrow { animation: none; }
-}
-
 /* =========================================================
-   DECK — fitting existing sections into a fixed viewport
-   The old layout could be any height because the page scrolled.
-   Inside a slide, aspect-ratio photo panels are the main reason
-   content overflows, so they are capped in viewport units.
+   Tabs (used by Đố Vui)
    ========================================================= */
-.slide__inner .reveal__frame { max-width: 62%; padding: 12px 12px 22px; }
-.slide__inner .reveal__photo { max-height: 34dvh; }
-.slide__inner .names__photo { max-height: 42dvh; }
-.slide__inner .countdown-section__photo { max-height: 30dvh; }
-.slide__inner .thankyou__photo { max-height: 46dvh; }
-.slide__inner .album-grid__item { max-height: 32dvh; }
-
-.slide__inner .lethanhhon { padding: 1.2rem 0.75rem 0.75rem; }
-.slide__inner .lethanhhon__bao { margin-top: 0.9rem; }
-
-/* The countdown was a two-column band on wide screens; as a slide it reads
-   better stacked and centred. */
-.slide--countdown .countdown-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.2rem;
-}
-
-.slide--thankyou .footer { margin-top: 1.2rem; padding: 0; }
-
-/* Roomier once there is vertical space to spare. */
-@media (min-height: 780px) {
-  .slide__inner .reveal__photo { max-height: 40dvh; }
-  .slide__inner .album-grid__item { max-height: 36dvh; }
-}
-
-/* =========================================================
-   DECK — text slides, floating photos, tabs
-   ========================================================= */
-
-/* A slide with no photo left a lot of empty space, so text-only slides get a
-   larger scale and more generous rhythm. */
-.slide[data-slide-kind="text"] .eyebrow {
-  font-size: 1.008rem;
-  letter-spacing: 0.34em;
-}
-
-.slide[data-slide-kind="text"] .section__title {
-  font-size: clamp(2.1rem, 9vw, 2.9rem);
-  line-height: 1.15;
-}
-
-.slide[data-slide-kind="text"] .rule {
-  margin-top: 1.1rem;
-  margin-bottom: 1.7rem;
-}
-
-.slide[data-slide-kind="text"] .gift__text,
-.slide[data-slide-kind="text"] .venues__addr,
-.slide[data-slide-kind="text"] .faq__item p,
-.slide[data-slide-kind="text"] .invite-card__line,
-.slide[data-slide-kind="text"] .contact__name {
-  font-size: 1.344rem;
-  line-height: 1.6;
-}
-
-.slide[data-slide-kind="text"] .faq__item summary,
-.slide[data-slide-kind="text"] .venues__side {
-  font-size: 1.2rem;
-}
-
-.slide[data-slide-kind="text"] .btn { font-size: 1.176rem; }
-.slide[data-slide-kind="text"] .venues { gap: 1rem; }
-.slide[data-slide-kind="text"] .venues__item { padding: 1.15rem 1.1rem; }
-
-/* ===== Photos drift gently, so a still slide still feels alive ===== */
-@keyframes deck-float {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--tilt, 0deg)); }
-  50%      { transform: translate3d(0, -11px, 0) rotate(var(--tilt, 0deg)); }
-}
-
-.slide__inner .album-grid__item,
-.slide__inner .reveal__frame,
-.slide__inner .names__photo,
-.slide__inner .names__pair > div,
-.slide__inner .countdown-section__photo,
-.slide__inner .thankyou__photo {
-  animation: deck-float 6.5s ease-in-out infinite;
-}
-
-.slide__inner .album-grid__item:nth-child(2) { animation-delay: -1.4s; --tilt: 0.5deg; }
-.slide__inner .album-grid__item:nth-child(3) { animation-delay: -2.9s; --tilt: -0.6deg; }
-.slide__inner .album-grid__item:nth-child(4) { animation-delay: -4.3s; --tilt: 0.4deg; }
-.slide__inner .names__pair > div:nth-child(2) { animation-delay: -3.2s; --tilt: -0.5deg; }
-
-/* ===== Tabs (used by Đố Vui) ===== */
 .tabs { width: 100%; }
 
 .tabs__list {
@@ -1808,166 +1662,9 @@ body { font-size: 1.68rem; }
   margin: 0 0 1.1rem;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .slide__inner .album-grid__item,
-  .slide__inner .reveal__frame,
-  .slide__inner .names__photo,
-  .slide__inner .names__pair > div,
-  .slide__inner .countdown-section__photo,
-  .slide__inner .thankyou__photo { animation: none; }
-}
-
 .quiz__msg--ok { color: var(--green); font-weight: 600; }
 
-/* =========================================================
-   DECK — fitting the four slides that still overflowed.
-   Measured at 390x844, 414x896 and 1280x900; slides 11 and 12
-   (RSVP form, wish wall) are left scrollable on purpose.
-   ========================================================= */
-.slide--1 .reveal__frame { max-width: 52%; padding: 9px 9px 18px; margin-bottom: 0.2rem; }
-.slide--1 .reveal__photo { max-height: 25dvh; }
-.slide--1 .lethanhhon { padding: 0.5rem 0.5rem 0.2rem; gap: 0.7rem; }
-.slide--1 .lethanhhon__words { font-size: 1.8rem; }
-.slide--1 .lethanhhon__parents p { margin: 0.1rem 0; }
-.slide--1 .lethanhhon__bao { margin-top: 0.5rem; font-size: 1.176rem; }
 
-.slide--event .event__date-block { margin: 0.5rem 0; }
-.slide--event .event__day-num { font-size: 2.6rem; }
-.slide--event .venues__item,
-.slide--event .event__venue-item { padding: 0.8rem 0.9rem; }
-.slide--event .calendar { padding: 0.7rem 0.6rem; margin-top: 0.8rem; }
-.slide--event .calendar__grid { gap: 0.1rem; }
-.slide--event .calendar__day,
-.slide--event .calendar__dow { font-size: 0.936rem; padding: 0.18rem 0; }
-
-.slide--album .album__title { margin-bottom: 0.2rem; }
-.slide--album .album__tag { font-size: 1.104rem; margin: 0.2rem auto 0.5rem; }
-.slide--album .album-grid { gap: 0.5rem; margin-top: 0.6rem; }
-.slide__inner .album-grid__item { max-height: 27dvh; }
-
-.slide--13 .faq__item { padding: 0.55rem 0; }
-.slide--13 .faq__item summary { font-size: 1.14rem; }
-.slide--13 .faq__item p { font-size: 1.2rem; margin: 0.45rem 0 0; }
-
-@media (min-height: 900px) {
-  .slide--1 .reveal__photo { max-height: 30dvh; }
-  .slide__inner .album-grid__item { max-height: 31dvh; }
-}
-
-/* Five FAQ rows plus a heading is the tightest text slide; trim it further. */
-.slide--13 .section__title { font-size: clamp(2.1rem, 7.4vw, 2.3rem); }
-.slide--13 .rule { margin-top: 0.8rem; margin-bottom: 1rem; }
-.slide--13 .faq__item { padding: 0.38rem 0.5rem; }
-.slide--13 .faq__item summary { font-size: 1.104rem; }
-.slide--13 .eyebrow { font-size: 0.936rem; }
-
-/* Short viewports (small phones, or a phone with the browser chrome showing). */
-@media (max-height: 860px) {
-  .slide__inner { padding-top: 2.5rem; padding-bottom: 6rem; }
-  .slide--1 .reveal__photo { max-height: 21dvh; }
-  .slide--1 .lethanhhon__words { font-size: 1.56rem; }
-  .slide--event .event__day-num { font-size: 2.2rem; }
-  .slide--event .calendar__day,
-  .slide--event .calendar__dow { font-size: 0.864rem; }
-  .slide--13 .faq__item { padding: 0.26rem 0; }
-  .slide--13 .faq__item summary { font-size: 1.032rem; }
-  .slide[data-slide-kind="text"] .section__title { font-size: clamp(2.04rem, 7vw, 2.3rem); }
-  .slide__inner .album-grid__item { max-height: 24dvh; }
-}
-
-/* =========================================================
-   DECK — neutralise the old flat-page desktop layout
-   The 768px and 1024px media queries widened sections to the
-   full page and turned the countdown into a two-column band.
-   Inside a slide that reads as text drifting off-centre, so the
-   deck restores a single centred column at every width.
-   ========================================================= */
-.slide__inner .section,
-.slide__inner .lethanhhon,
-.slide__inner .event,
-.slide__inner .album,
-.slide__inner .thankyou {
-  max-width: 100%;
-  padding-left: 0;
-  padding-right: 0;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.slide__inner .countdown,
-.slide__inner .countdown-section__tagline,
-.slide__inner .countdown-section__photo,
-.slide__inner .names__photo,
-.slide__inner .names__pair,
-.slide__inner .form,
-.slide__inner .faq,
-.slide__inner .wishes-list,
-.slide__inner .album__pair,
-.slide__inner .album__big {
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.slide__inner .countdown { margin-bottom: 1.2rem; }
-.slide__inner .countdown-section__photo { max-width: 420px; aspect-ratio: 4 / 3; }
-.slide__inner .names__photo,
-.slide__inner .names__pair { max-width: 460px; }
-.slide__inner .form,
-.slide__inner .faq,
-.slide__inner .wishes-list { max-width: 460px; }
-
-/* Thank you: the white-on-photo overlay belonged to a full-bleed section. As a
-   slide the photo is a card, so the words sit under it and the footer no longer
-   collides with them. */
-.slide--thankyou .thankyou__photo { aspect-ratio: 4 / 3; max-height: 42dvh; }
-.slide--thankyou .thankyou__photo::after { display: none; }
-
-.slide--thankyou .thankyou__text {
-  position: static;
-  transform: none;
-  color: var(--green);
-  text-shadow: none;
-  /* auto sides: a shorthand with 0 here cancels the centring from
-     `.slide__inner > *` and pins the text to the left edge. */
-  margin: 1.1rem auto 0;
-  font-size: clamp(3rem, 11vw, 4.2rem);
-}
-
-.slide--thankyou .thankyou__sig {
-  position: static;
-  transform: none;
-  color: var(--ink-soft);
-  margin: 0.5rem auto 0;
-}
-
-.slide--thankyou .footer { padding: 0; margin: 1.4rem auto 0; }
-
-/* The 20% type increase pushed the event card and the FAQ over the edge on
-   844-high screens; these two are the densest slides. */
-@media (max-height: 860px) {
-  .slide--event .event__title { font-size: 1.02rem; }
-  .slide--event .event__time { font-size: 1.14rem; }
-  .slide--event .event__lunar { font-size: 0.96rem; }
-  .slide--event .calendar__head { font-size: 1.02rem; }
-  .slide--13 .faq__item summary { font-size: 0.98rem; }
-  .slide--13 .faq__item { padding: 0.22rem 0; }
-  .slide--13 .eyebrow { font-size: 0.86rem; }
-}
-
-@media (max-height: 860px) {
-  .slide--13 .faq__item summary { font-size: 0.92rem; }
-  .slide--13 .faq__item { padding: 0.16rem 0.2rem; }
-  .slide--13 .section__title { font-size: clamp(1.6rem, 6.6vw, 2rem); }
-  .slide--13 .rule { margin-top: 0.6rem; margin-bottom: 0.8rem; }
-}
-
-/* Last word on horizontal centring: a block narrower than the slide column
-   (its own max-width) still needs auto side margins. Placed last so it beats
-   the base rules' `margin` shorthands, which set the sides to 0. */
-.slide__content > * {
-  margin-left: auto;
-  margin-right: auto;
-}
 
 /* =========================================================
    Form fields must not set the column width
@@ -1983,8 +1680,8 @@ body { font-size: 1.68rem; }
   min-width: 0;
 }
 
-.slide__content,
-.slide__inner {
+.section-block__col,
+.section-block__inner {
   min-width: 0;
 }
 
@@ -2036,6 +1733,681 @@ body { font-size: 1.68rem; }
 .seal {
   width: min(78px, 8.2dvh);
   height: min(78px, 8.2dvh);
+}
+
+
+/* =========================================================
+   SLIDE 2 — the two names either side of a heart
+   Both sides take half the row (flex: 1 1 0) so the heart sits on the real
+   centre line even though "Đức Toàn" and "Công Ngân" are not the same width.
+   ========================================================= */
+.names__duo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: clamp(0.5rem, 3vw, 1.1rem);
+}
+
+.names__side {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.04;
+}
+
+.names__side--groom { align-items: flex-end; text-align: right; }
+.names__side--bride { align-items: flex-start; text-align: left; }
+
+.names__heart {
+  flex: 0 0 auto;
+  font-family: var(--font-serif);
+  font-size: 0.46em;
+  line-height: 1;
+  color: var(--heart);
+}
+
+/* =========================================================
+   AURORA — the fixed background field
+   One fixed layer behind the whole page. Five big soft blobs sit on the body's
+   cream paper texture; app.js throws them to new spots as the page scrolls, so
+   travelling down it shifts the colour of the page rather than leaving it on
+   one still picture.
+   Each blob is offset by half its own size, which puts its centre on the
+   layer's origin — so the JS only ever has to translate to the point it wants
+   the centre to land on, in plain viewport pixels.
+   ========================================================= */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;          /* behind every section; the gate is 100 */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Faint cream veil. It used to be strong enough to wash the pale blobs toward
+   white, which is what made one of them read as a white lump instead of a
+   tint; the blobs are tinted and low-alpha now, so the veil only has to take
+   the edge off. */
+.aurora::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(253, 248, 242, 0.26);
+}
+
+/* Every ramp runs to transparent at 100%, not at 65-70%. Stopping short leaves
+   the steepest part of the alpha ramp inside the box, and that reads as a
+   drawn ring around the blob — the "gradient border" look. Running the ramp to
+   the full radius means there is no edge to see. */
+.aurora__blob {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 68vmax;
+  height: 68vmax;
+  margin: -34vmax 0 0 -34vmax;
+  border-radius: 50%;
+  filter: blur(48px);
+  will-change: transform;
+  transition: transform 2.4s cubic-bezier(0.25, 0.8, 0.3, 1);
+}
+
+.aurora__blob:nth-child(1) {
+  background: radial-gradient(circle, rgba(168, 190, 148, 0.5) 0%, rgba(168, 190, 148, 0) 100%);
+}
+
+.aurora__blob:nth-child(2) {
+  width: 80vmax; height: 80vmax; margin: -40vmax 0 0 -40vmax;
+  background: radial-gradient(circle, rgba(195, 211, 176, 0.44) 0%, rgba(195, 211, 176, 0) 100%);
+}
+
+.aurora__blob:nth-child(3) {
+  width: 58vmax; height: 58vmax; margin: -29vmax 0 0 -29vmax;
+  background: radial-gradient(circle, rgba(52, 80, 63, 0.26) 0%, rgba(52, 80, 63, 0) 100%);
+}
+
+.aurora__blob:nth-child(4) {
+  width: 52vmax; height: 52vmax; margin: -26vmax 0 0 -26vmax;
+  background: radial-gradient(circle, rgba(192, 135, 88, 0.18) 0%, rgba(192, 135, 88, 0) 100%);
+}
+
+.aurora__blob:nth-child(5) {
+  width: 72vmax; height: 72vmax; margin: -36vmax 0 0 -36vmax;
+  background: radial-gradient(circle, rgba(31, 58, 46, 0.16) 0%, rgba(31, 58, 46, 0) 100%);
+}
+
+/* Placed once and left alone — see aurora.init(). */
+@media (prefers-reduced-motion: reduce) {
+  .aurora__blob { transition: none; }
+}
+
+/* =========================================================
+   LIQUID GLASS — the surfaces stop being opaque
+   Every card, panel and field was a flat white or cream fill, which put a solid
+   slab over the aurora and hid the one thing the background is there to do.
+   They are frosted now: a translucent tint, a diagonal sheen so the surface
+   catches light unevenly rather than reading as a grey wash, a bright top edge,
+   and `backdrop-filter` so the colour drifting behind actually shows through
+   and moves as the page scrolls.
+
+   `saturate(150%)` is doing as much work as `blur` here, and it is one number
+   on purpose — the same on every surface, so they read as one material. Blur
+   alone over a pale ground gives a milky panel; pulling the saturation up lets
+   the sage and the warm tones behind come through as tint, which is what makes
+   it read as glass rather than as tracing paper.
+
+   Placed last on purpose: these override the fills declared far above, and the
+   whole look comes off again by deleting this one section.
+   ========================================================= */
+:root {
+  --glass-tint: 255, 255, 255;
+  --glass-edge: rgba(255, 255, 255, 0.6);
+  --glass-lift: 0 8px 26px rgba(31, 58, 46, 0.09);
+  --glass-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+/* `.form` is the surface both forms sit on — Bạn Có Đến Không and Lời Chúc Cho
+   Hai Mình. It was missed the first time round: glassing the fields inside it
+   while it kept its own cream fill left the fields floating on an opaque slab,
+   which is the one place the effect had to work. */
+.form,
+.field input,
+.field textarea,
+.field select,
+.radio,
+.wish,
+.faq__item,
+.venues__item,
+.event__venue-item,
+.calendar,
+.invite-card,
+.wishes-empty,
+.contact__panel,
+.wish-toast__card {
+  background:
+    linear-gradient(155deg,
+      rgba(var(--glass-tint), 0.60) 0%,
+      rgba(var(--glass-tint), 0.32) 46%,
+      rgba(var(--glass-tint), 0.48) 100%);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-sheen), var(--glass-lift);
+}
+
+/* A field has to read as a well rather than a raised card, so the sheen goes to
+   the bottom edge and the lift becomes an inner shadow. */
+.field input,
+.field textarea,
+.field select {
+  box-shadow: inset 0 1px 3px rgba(31, 58, 46, 0.08),
+              inset 0 -1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  background:
+    linear-gradient(155deg,
+      rgba(var(--glass-tint), 0.78) 0%,
+      rgba(var(--glass-tint), 0.5) 46%,
+      rgba(var(--glass-tint), 0.66) 100%);
+}
+
+/* Chosen and opened states stay glass, just thicker, so the change reads as the
+   surface frosting over rather than as a different material. */
+.radio:has(input:checked),
+.faq__item[open] {
+  background:
+    linear-gradient(155deg,
+      rgba(184, 201, 168, 0.52) 0%,
+      rgba(212, 222, 199, 0.3) 46%,
+      rgba(184, 201, 168, 0.42) 100%);
+  border-color: var(--green);
+}
+
+/* The QR dialog sits over a dark scrim instead of the aurora, so it needs more
+   body — glass this thin over that would be unreadable. */
+.modal__card {
+  background:
+    linear-gradient(155deg,
+      rgba(var(--glass-tint), 0.9) 0%,
+      rgba(var(--glass-tint), 0.76) 100%);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-sheen), 0 18px 50px rgba(0, 0, 0, 0.28);
+}
+
+/* The music button and the tabs were already part translucent; matching them up
+   keeps one material across the page. */
+.music-toggle,
+.tabs__tab {
+  background:
+    linear-gradient(155deg,
+      rgba(var(--glass-tint), 0.58) 0%,
+      rgba(var(--glass-tint), 0.34) 100%);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-sheen), var(--glass-lift);
+}
+
+.tabs__tab--active {
+  background: linear-gradient(155deg, var(--green) 0%, var(--green-3) 100%);
+  border-color: var(--green);
+  color: var(--paper);
+}
+
+/* Nothing to see through, and `backdrop-filter` is expensive enough that it is
+   worth not asking for it when it buys nothing. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .form,
+  .field input,
+  .field textarea,
+  .field select,
+  .radio,
+  .wish,
+  .faq__item,
+  .venues__item,
+  .event__venue-item,
+  .calendar,
+  .invite-card,
+  .wishes-empty,
+  .contact__panel,
+  .wish-toast__card,
+  .music-toggle,
+  .tabs__tab {
+    background: rgba(var(--glass-tint), 0.86);
+  }
+}
+
+/* =========================================================
+   DECK MODE — the slide deck, for pointing devices only
+   Everything below is scoped to `.deck-mode`, a class app.js puts on <html>
+   only when the browser reports a fine pointer that can hover. A phone or a
+   tablet never matches, so it never sees any of this and gets the plain
+   scrolling page underneath — which is also what a browser with no JS gets.
+   deck.init() builds the `.deck`/`.deck__track` wrappers and the HUD at
+   runtime, so the markup stays a plain document either way.
+   ========================================================= */
+/* =========================================================
+   DECK — the invitation as full-screen slides
+   One gesture moves one slide; a slide taller than the
+   viewport scrolls internally and only advances at its edge.
+   ========================================================= */
+.deck-mode .deck {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.deck-mode .deck__track {
+  height: 100%;
+  will-change: transform;
+  transition: transform 0.5s cubic-bezier(0.4, 0.02, 0.2, 1);
+}
+
+.deck-mode .section-block {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Slides paint no background of their own any more: each used to carry a faint
+   photo under a cream-to-sage wash, which made the background jump on every
+   move. The fixed `.aurora` field behind the deck is the background now, so a
+   slide must stay transparent for it to show through. */
+
+.deck-mode .section-block__inner {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 3.2rem 1.1rem 6.6rem;
+  scrollbar-width: none;
+}
+
+/* One column wrapper rather than auto margins on each child. Auto margins were
+   cancelled by any base rule using a `margin` shorthand, which pinned that
+   element to the left — invisible on a phone, where the column is already the
+   full width, and obvious on a desktop. */
+.deck-mode .section-block__col {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 460px;
+}
+
+/* The per-slide mist under the HUD is gone. It used to disappear into the
+   slide's own cream-to-sage background; over the transparent slide it became a
+   6.5rem light band, and because every slide carried one, the band showed at
+   the seam on every move. The counter pill and the hint carry their own
+   background, and `.section-block__inner` already keeps 6.6rem of padding clear of the
+   HUD, so nothing needed it. */
+
+.deck-mode .section-block__inner::-webkit-scrollbar { display: none; }
+
+/* Content that overflows must sit at the top, not be centred and clipped. */
+.deck-mode .section-block__inner--top { justify-content: flex-start; }
+
+/* Sections no longer own the page rhythm — the slide does. */
+.deck-mode .deck .section {
+  padding: 0;
+  max-width: 460px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+
+/* ===== HUD: progress bar + n/total ===== */
+.deck-mode .deck__hud {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding-bottom: 0.75rem;
+}
+
+.deck-mode .deck__progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: rgba(31, 58, 46, 0.12);
+  z-index: 42;
+  pointer-events: none;   /* decorative, and it spans the full width of the top edge */
+}
+
+.deck-mode .deck__progress-bar {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--green);
+  transition: width 0.5s cubic-bezier(0.4, 0.02, 0.2, 1);
+}
+
+.deck-mode .deck__counter {
+  font-family: var(--font-display);
+  font-size: 0.888rem;
+  letter-spacing: 0.22em;
+  color: var(--green);
+  background: rgba(253, 248, 242, 0.82);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 0.28rem 0.75rem;
+  margin: 0;
+  backdrop-filter: blur(4px);
+}
+
+.deck-mode .deck__slash { opacity: 0.45; margin: 0 0.28em; }
+
+/* ===== Scroll hint ===== */
+.deck-mode .deck__hint {
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: var(--green);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+/* Only the visible hint takes input. `.deck__hud .deck__hint` used to turn
+   pointer-events back on unconditionally, and being two classes it beat the
+   `none` on `.deck__hint` — so an invisible button sat over the bottom of every
+   slide, hit-testable, swallowing wheel events aimed at the deck. */
+.deck-mode .deck__hint--show { opacity: 0.72; }
+.deck-mode .deck__hud .deck__hint--show { pointer-events: auto; }
+
+.deck-mode .deck__hint-text {
+  font-family: var(--font-display);
+  font-size: 0.768rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  display: none;
+}
+
+/* The words are guidance; only the first slide needs them. */
+.deck-mode .deck__hint--first .deck__hint-text { display: block; }
+
+.deck-mode .deck__hint-arrow {
+  width: 9px;
+  height: 9px;
+  border-right: 1.5px solid var(--green);
+  border-bottom: 1.5px solid var(--green);
+  transform: rotate(45deg);
+  animation: deck-bob 1.7s ease-in-out infinite;
+}
+
+@keyframes deck-bob {
+  0%, 100% { transform: rotate(45deg) translate(0, 0); }
+  50%      { transform: rotate(45deg) translate(3px, 3px); }
+}
+
+/* =========================================================
+   DECK — fitting existing sections into a fixed viewport
+   The old layout could be any height because the page scrolled.
+   Inside a slide, aspect-ratio photo panels are the main reason
+   content overflows, so they are capped in viewport units.
+   ========================================================= */
+.deck-mode .section-block__inner .reveal__frame { max-width: 62%; padding: 12px 12px 22px; }
+.deck-mode .section-block__inner .reveal__photo { max-height: 34dvh; }
+.deck-mode .section-block__inner .names__photo { max-height: 42dvh; }
+.deck-mode .section-block__inner .countdown-section__photo { max-height: 30dvh; }
+.deck-mode .section-block__inner .thankyou__photo { max-height: 46dvh; }
+.deck-mode .section-block__inner .album-grid__item { max-height: 32dvh; }
+
+.deck-mode .section-block__inner .lethanhhon { padding: 1.2rem 0.75rem 0.75rem; }
+.deck-mode .section-block__inner .lethanhhon__bao { margin-top: 0.9rem; }
+
+/* The countdown was a two-column band on wide screens; as a slide it reads
+   better stacked and centred. */
+.deck-mode .slide--countdown .countdown-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.deck-mode .slide--thankyou .footer { margin-top: 1.2rem; padding: 0; }
+
+/* Roomier once there is vertical space to spare. */
+@media (min-height: 780px) {
+  .deck-mode .section-block__inner .reveal__photo { max-height: 40dvh; }
+  .deck-mode .section-block__inner .album-grid__item { max-height: 36dvh; }
+}
+
+/* =========================================================
+   DECK — text slides, floating photos, tabs
+   ========================================================= */
+
+/* A slide with no photo left a lot of empty space, so text-only slides get a
+   larger scale and more generous rhythm. */
+.deck-mode .section-block[data-slide-kind="text"] .eyebrow {
+  font-size: 1.008rem;
+  letter-spacing: 0.34em;
+}
+
+.deck-mode .section-block[data-slide-kind="text"] .section__title {
+  font-size: clamp(2.1rem, 9vw, 2.9rem);
+  line-height: 1.15;
+}
+
+.deck-mode .section-block[data-slide-kind="text"] .rule {
+  margin-top: 1.1rem;
+  margin-bottom: 1.7rem;
+}
+
+.deck-mode .section-block[data-slide-kind="text"] .gift__text,
+.deck-mode .section-block[data-slide-kind="text"] .venues__addr,
+.deck-mode .section-block[data-slide-kind="text"] .faq__item p,
+.deck-mode .section-block[data-slide-kind="text"] .invite-card__line,
+.deck-mode .section-block[data-slide-kind="text"] .contact__name {
+  font-size: 1.344rem;
+  line-height: 1.6;
+}
+
+.deck-mode .section-block[data-slide-kind="text"] .faq__item summary,
+.deck-mode .section-block[data-slide-kind="text"] .venues__side {
+  font-size: 1.2rem;
+}
+
+.deck-mode .section-block[data-slide-kind="text"] .btn { font-size: 1.176rem; }
+.deck-mode .section-block[data-slide-kind="text"] .venues { gap: 1rem; }
+.deck-mode .section-block[data-slide-kind="text"] .venues__item { padding: 1.15rem 1.1rem; }
+
+/* ===== Photos drift gently, so a still slide still feels alive ===== */
+@keyframes deck-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--tilt, 0deg)); }
+  50%      { transform: translate3d(0, -11px, 0) rotate(var(--tilt, 0deg)); }
+}
+
+.deck-mode .section-block__inner .album-grid__item,
+.deck-mode .section-block__inner .reveal__frame,
+.deck-mode .section-block__inner .names__photo,
+.deck-mode .section-block__inner .names__pair > div,
+.deck-mode .section-block__inner .countdown-section__photo,
+.deck-mode .section-block__inner .thankyou__photo {
+  animation: deck-float 6.5s ease-in-out infinite;
+}
+
+.deck-mode .section-block__inner .album-grid__item:nth-child(2) { animation-delay: -1.4s; --tilt: 0.5deg; }
+.deck-mode .section-block__inner .album-grid__item:nth-child(3) { animation-delay: -2.9s; --tilt: -0.6deg; }
+.deck-mode .section-block__inner .album-grid__item:nth-child(4) { animation-delay: -4.3s; --tilt: 0.4deg; }
+.deck-mode .section-block__inner .names__pair > div:nth-child(2) { animation-delay: -3.2s; --tilt: -0.5deg; }
+
+/* =========================================================
+   DECK — fitting the four slides that still overflowed.
+   Measured at 390x844, 414x896 and 1280x900; slides 11 and 12
+   (RSVP form, wish wall) are left scrollable on purpose.
+   ========================================================= */
+.deck-mode .slide--1 .reveal__frame { max-width: 52%; padding: 9px 9px 18px; margin-bottom: 0.2rem; }
+.deck-mode .slide--1 .reveal__photo { max-height: 25dvh; }
+.deck-mode .slide--1 .lethanhhon { padding: 0.5rem 0.5rem 0.2rem; gap: 0.7rem; }
+.deck-mode .slide--1 .lethanhhon__words { font-size: 1.8rem; }
+.deck-mode .slide--1 .lethanhhon__parents p { margin: 0.1rem 0; }
+.deck-mode .slide--1 .lethanhhon__bao { margin-top: 0.5rem; font-size: 1.176rem; }
+
+.deck-mode .slide--event .event__date-block { margin: 0.5rem 0; }
+.deck-mode .slide--event .event__day-num { font-size: 2.6rem; }
+.deck-mode .slide--event .venues__item,
+.deck-mode .slide--event .event__venue-item { padding: 0.8rem 0.9rem; }
+.deck-mode .slide--event .calendar { padding: 0.7rem 0.6rem; margin-top: 0.8rem; }
+.deck-mode .slide--event .calendar__grid { gap: 0.1rem; }
+.deck-mode .slide--event .calendar__day,
+.deck-mode .slide--event .calendar__dow { font-size: 0.936rem; padding: 0.18rem 0; }
+
+.deck-mode .slide--album .album__title { margin-bottom: 0.2rem; }
+.deck-mode .slide--album .album__tag { font-size: 1.104rem; margin: 0.2rem auto 0.5rem; }
+.deck-mode .slide--album .album-grid { gap: 0.5rem; margin-top: 0.6rem; }
+.deck-mode .section-block__inner .album-grid__item { max-height: 27dvh; }
+
+.deck-mode .slide--13 .faq__item { padding: 0.55rem 0; }
+.deck-mode .slide--13 .faq__item summary { font-size: 1.14rem; }
+.deck-mode .slide--13 .faq__item p { font-size: 1.2rem; margin: 0.45rem 0 0; }
+
+@media (min-height: 900px) {
+  .deck-mode .slide--1 .reveal__photo { max-height: 30dvh; }
+  .deck-mode .section-block__inner .album-grid__item { max-height: 31dvh; }
+}
+
+/* Five FAQ rows plus a heading is the tightest text slide; trim it further. */
+.deck-mode .slide--13 .section__title { font-size: clamp(2.1rem, 7.4vw, 2.3rem); }
+.deck-mode .slide--13 .rule { margin-top: 0.8rem; margin-bottom: 1rem; }
+.deck-mode .slide--13 .faq__item { padding: 0.38rem 0.5rem; }
+.deck-mode .slide--13 .faq__item summary { font-size: 1.104rem; }
+.deck-mode .slide--13 .eyebrow { font-size: 0.936rem; }
+
+/* Short viewports (small phones, or a phone with the browser chrome showing). */
+@media (max-height: 860px) {
+  .deck-mode .section-block__inner { padding-top: 2.5rem; padding-bottom: 6rem; }
+  .deck-mode .slide--1 .reveal__photo { max-height: 21dvh; }
+  .deck-mode .slide--1 .lethanhhon__words { font-size: 1.56rem; }
+  .deck-mode .slide--event .event__day-num { font-size: 2.2rem; }
+  .deck-mode .slide--event .calendar__day,
+  .deck-mode .slide--event .calendar__dow { font-size: 0.864rem; }
+  .deck-mode .slide--13 .faq__item { padding: 0.26rem 0; }
+  .deck-mode .slide--13 .faq__item summary { font-size: 1.032rem; }
+  .deck-mode .section-block[data-slide-kind="text"] .section__title { font-size: clamp(2.04rem, 7vw, 2.3rem); }
+  .deck-mode .section-block__inner .album-grid__item { max-height: 24dvh; }
+}
+
+/* =========================================================
+   DECK — neutralise the old flat-page desktop layout
+   The 768px and 1024px media queries widened sections to the
+   full page and turned the countdown into a two-column band.
+   Inside a slide that reads as text drifting off-centre, so the
+   deck restores a single centred column at every width.
+   ========================================================= */
+.deck-mode .section-block__inner .section,
+.deck-mode .section-block__inner .lethanhhon,
+.deck-mode .section-block__inner .event,
+.deck-mode .section-block__inner .album,
+.deck-mode .section-block__inner .thankyou {
+  max-width: 100%;
+  padding-left: 0;
+  padding-right: 0;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.deck-mode .section-block__inner .countdown,
+.deck-mode .section-block__inner .countdown-section__tagline,
+.deck-mode .section-block__inner .countdown-section__photo,
+.deck-mode .section-block__inner .names__photo,
+.deck-mode .section-block__inner .names__pair,
+.deck-mode .section-block__inner .form,
+.deck-mode .section-block__inner .faq,
+.deck-mode .section-block__inner .wishes-list,
+.deck-mode .section-block__inner .album__pair,
+.deck-mode .section-block__inner .album__big {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.deck-mode .section-block__inner .countdown { margin-bottom: 1.2rem; }
+.deck-mode .section-block__inner .countdown-section__photo { max-width: 420px; aspect-ratio: 4 / 3; }
+.deck-mode .section-block__inner .names__photo,
+.deck-mode .section-block__inner .names__pair { max-width: 460px; }
+.deck-mode .section-block__inner .form,
+.deck-mode .section-block__inner .faq,
+.deck-mode .section-block__inner .wishes-list { max-width: 460px; }
+
+/* Thank you: the white-on-photo overlay belonged to a full-bleed section. As a
+   slide the photo is a card, so the words sit under it and the footer no longer
+   collides with them. */
+.deck-mode .slide--thankyou .thankyou__photo { aspect-ratio: 4 / 3; max-height: 42dvh; }
+.deck-mode .slide--thankyou .thankyou__photo::after { display: none; }
+
+.deck-mode .slide--thankyou .thankyou__text {
+  position: static;
+  transform: none;
+  color: var(--green);
+  text-shadow: none;
+  /* auto sides: a shorthand with 0 here cancels the centring from
+     `.section-block__inner > *` and pins the text to the left edge. */
+  margin: 1.1rem auto 0;
+  font-size: clamp(3rem, 11vw, 4.2rem);
+}
+
+.deck-mode .slide--thankyou .thankyou__sig {
+  position: static;
+  transform: none;
+  color: var(--ink-soft);
+  margin: 0.5rem auto 0;
+}
+
+.deck-mode .slide--thankyou .footer { padding: 0; margin: 1.4rem auto 0; }
+
+/* The 20% type increase pushed the event card and the FAQ over the edge on
+   844-high screens; these two are the densest slides. */
+@media (max-height: 860px) {
+  .deck-mode .slide--event .event__title { font-size: 1.02rem; }
+  .deck-mode .slide--event .event__time { font-size: 1.14rem; }
+  .deck-mode .slide--event .event__lunar { font-size: 0.96rem; }
+  .deck-mode .slide--event .calendar__head { font-size: 1.02rem; }
+  .deck-mode .slide--13 .faq__item summary { font-size: 0.98rem; }
+  .deck-mode .slide--13 .faq__item { padding: 0.22rem 0; }
+  .deck-mode .slide--13 .eyebrow { font-size: 0.86rem; }
+}
+
+@media (max-height: 860px) {
+  .deck-mode .slide--13 .faq__item summary { font-size: 0.92rem; }
+  .deck-mode .slide--13 .faq__item { padding: 0.16rem 0.2rem; }
+  .deck-mode .slide--13 .section__title { font-size: clamp(1.6rem, 6.6vw, 2rem); }
+  .deck-mode .slide--13 .rule { margin-top: 0.6rem; margin-bottom: 0.8rem; }
+}
+
+/* Last word on horizontal centring: a block narrower than the slide column
+   (its own max-width) still needs auto side margins. Placed last so it beats
+   the base rules' `margin` shorthands, which set the sides to 0. */
+.deck-mode .section-block__col > * {
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /* =========================================================
@@ -2116,49 +2488,49 @@ body { font-size: 1.68rem; }
 
 /* deck-float owns this element's transform once the entrance hands over, so it
    is redeclared with a matching delay rather than overridden. */
-.slide--1.slide--intro .reveal__frame {
+.deck-mode .slide--1.slide--intro .reveal__frame {
   animation: intro-settle 910ms cubic-bezier(0.22, 0.8, 0.3, 1) both,
              deck-float 6.5s ease-in-out 910ms infinite;
 }
 
-.slide--1.slide--intro .lethanhhon__stack {
+.deck-mode .slide--1.slide--intro .lethanhhon__stack {
   animation: intro-drop 940ms cubic-bezier(0.2, 0.86, 0.28, 1) 340ms both;
 }
 
-.slide--1.slide--intro .lethanhhon__pill {
+.deck-mode .slide--1.slide--intro .lethanhhon__pill {
   animation: intro-drop 940ms cubic-bezier(0.2, 0.86, 0.28, 1) 550ms both;
 }
 
-.slide--1.slide--intro .lethanhhon__family--groom {
+.deck-mode .slide--1.slide--intro .lethanhhon__family--groom {
   animation: intro-from-right 860ms cubic-bezier(0.2, 0.86, 0.28, 1) 1170ms both;
 }
 
-.slide--1.slide--intro .lethanhhon__family--bride {
+.deck-mode .slide--1.slide--intro .lethanhhon__family--bride {
   animation: intro-from-right 860ms cubic-bezier(0.2, 0.86, 0.28, 1) 1640ms both;
 }
 
 /* Closing beat — deck.INTROS[1].last waits on this one. */
-.slide--1.slide--intro .lethanhhon__bao {
+.deck-mode .slide--1.slide--intro .lethanhhon__bao {
   animation: intro-fade 1010ms ease-out 2570ms both;
 }
 
 /* ===== Slide 2 — the names fly in from either side, the heart pops between
    them, the portrait fades up, and then deck.throwFlowers() takes over. ===== */
-.slide--2.slide--intro .names__side--groom {
+.deck-mode .slide--2.slide--intro .names__side--groom {
   animation: intro-from-left 860ms cubic-bezier(0.2, 0.86, 0.28, 1) 200ms both;
 }
 
-.slide--2.slide--intro .names__side--bride {
+.deck-mode .slide--2.slide--intro .names__side--bride {
   animation: intro-from-right 860ms cubic-bezier(0.2, 0.86, 0.28, 1) 200ms both;
 }
 
-.slide--2.slide--intro .names__heart {
+.deck-mode .slide--2.slide--intro .names__heart {
   animation: intro-pop 720ms cubic-bezier(0.2, 0.9, 0.3, 1.2) 780ms both;
 }
 
 /* Opacity only, so deck-float keeps the transform to itself and needs no
    handover delay. Closing beat — deck.INTROS[2].last waits on this one. */
-.slide--2.slide--intro .names__photo {
+.deck-mode .slide--2.slide--intro .names__photo {
   animation: intro-fade-flat 900ms ease-out 1300ms both,
              deck-float 6.5s ease-in-out infinite;
 }
@@ -2166,24 +2538,24 @@ body { font-size: 1.68rem; }
 /* ===== Slide 4 (personalised invitations only) — the five lines roll up from
    below one after another, a fixed 210ms apart so it reads as one wave rather
    than five separate entrances. ===== */
-.slide--4.slide--intro .eyebrow {
+.deck-mode .slide--4.slide--intro .eyebrow {
   animation: intro-rise 900ms cubic-bezier(0.2, 0.86, 0.28, 1) 200ms both;
 }
 
-.slide--4.slide--intro .section__title {
+.deck-mode .slide--4.slide--intro .section__title {
   animation: intro-rise 900ms cubic-bezier(0.2, 0.86, 0.28, 1) 410ms both;
 }
 
-.slide--4.slide--intro .rule {
+.deck-mode .slide--4.slide--intro .rule {
   animation: intro-rise 900ms cubic-bezier(0.2, 0.86, 0.28, 1) 620ms both;
 }
 
-.slide--4.slide--intro .invite-card__guest {
+.deck-mode .slide--4.slide--intro .invite-card__guest {
   animation: intro-rise 900ms cubic-bezier(0.2, 0.86, 0.28, 1) 830ms both;
 }
 
 /* Closing beat — deck.INTROS[4].last waits on this one. */
-.slide--4.slide--intro .invite-card__line {
+.deck-mode .slide--4.slide--intro .invite-card__line {
   animation: intro-rise 900ms cubic-bezier(0.2, 0.86, 0.28, 1) 1040ms both;
 }
 
@@ -2191,15 +2563,15 @@ body { font-size: 1.68rem; }
    together from opposite sides, and both "Xem chỉ đường" links blink to say
    they can be tapped. The venues are in document order, so nth-child is the
    side. ===== */
-.slide--5.slide--intro .eyebrow {
+.deck-mode .slide--5.slide--intro .eyebrow {
   animation: intro-rise 620ms cubic-bezier(0.2, 0.86, 0.28, 1) 80ms both;
 }
 
-.slide--5.slide--intro .section__title {
+.deck-mode .slide--5.slide--intro .section__title {
   animation: intro-rise 620ms cubic-bezier(0.2, 0.86, 0.28, 1) 200ms both;
 }
 
-.slide--5.slide--intro .rule {
+.deck-mode .slide--5.slide--intro .rule {
   animation: intro-rise 620ms cubic-bezier(0.2, 0.86, 0.28, 1) 320ms both;
 }
 
@@ -2207,192 +2579,86 @@ body { font-size: 1.68rem; }
    is freed as soon as the two cards have landed. Both share the timing; the JS
    watches the first, and the blink below bubbles through it, which is why the
    JS checks the event target. */
-.slide--5.slide--intro .venues__item:nth-child(1) {
+.deck-mode .slide--5.slide--intro .venues__item:nth-child(1) {
   animation: intro-from-left 800ms cubic-bezier(0.2, 0.86, 0.28, 1) 420ms both;
 }
 
-.slide--5.slide--intro .venues__item:nth-child(2) {
+.deck-mode .slide--5.slide--intro .venues__item:nth-child(2) {
   animation: intro-from-right 800ms cubic-bezier(0.2, 0.86, 0.28, 1) 420ms both;
 }
 
 /* Runs after the deck is already free — the links keep asking to be tapped
    while the guest reads on. */
-.slide--5.slide--intro .event__map {
+.deck-mode .slide--5.slide--intro .event__map {
   animation: intro-blink 560ms ease-in-out 1320ms 3 both;
 }
 
 /* ===== Slide 6 — the venue card and the calendar zoom back to size. ===== */
-.slide--6.slide--intro .event__venues {
+.deck-mode .slide--6.slide--intro .event__venues {
   animation: intro-zoom-out 780ms cubic-bezier(0.2, 0.86, 0.28, 1) 200ms both;
 }
 
 /* Closing beat — deck.INTROS[6].last waits on this one. The day cells app.js
    injects carry their own pulse; those animationend events bubble up to here,
    which is why the JS checks the event target. */
-.slide--6.slide--intro .calendar {
+.deck-mode .slide--6.slide--intro .calendar {
   animation: intro-zoom-out 780ms cubic-bezier(0.2, 0.86, 0.28, 1) 420ms both;
 }
 
 /* ===== Slide 7 — the portrait lifts in from below, then Ngày / Giờ / Phút /
    Giây drop in from above in quick succession, and the tagline closes it. ===== */
-.slide--7.slide--intro .countdown-section__heading {
+.deck-mode .slide--7.slide--intro .countdown-section__heading {
   animation: intro-rise 620ms cubic-bezier(0.2, 0.86, 0.28, 1) 100ms both;
 }
 
 /* deck-float owns the transform once the entrance hands over, so it is
    redeclared with a matching delay rather than overridden. */
-.slide--7.slide--intro .countdown-section__photo {
+.deck-mode .slide--7.slide--intro .countdown-section__photo {
   animation: intro-rise 780ms cubic-bezier(0.2, 0.86, 0.28, 1) 250ms both,
              deck-float 6.5s ease-in-out 1030ms infinite;
 }
 
-.slide--7.slide--intro .countdown__cell {
+.deck-mode .slide--7.slide--intro .countdown__cell {
   animation: intro-drop-fast 420ms cubic-bezier(0.3, 0.9, 0.35, 1) both;
 }
 
-.slide--7.slide--intro .countdown__cell:nth-child(1) { animation-delay: 1100ms; }
-.slide--7.slide--intro .countdown__cell:nth-child(2) { animation-delay: 1230ms; }
-.slide--7.slide--intro .countdown__cell:nth-child(3) { animation-delay: 1360ms; }
-.slide--7.slide--intro .countdown__cell:nth-child(4) { animation-delay: 1490ms; }
+.deck-mode .slide--7.slide--intro .countdown__cell:nth-child(1) { animation-delay: 1100ms; }
+.deck-mode .slide--7.slide--intro .countdown__cell:nth-child(2) { animation-delay: 1230ms; }
+.deck-mode .slide--7.slide--intro .countdown__cell:nth-child(3) { animation-delay: 1360ms; }
+.deck-mode .slide--7.slide--intro .countdown__cell:nth-child(4) { animation-delay: 1490ms; }
 
 /* Closing beat — deck.INTROS[7].last waits on this one. */
-.slide--7.slide--intro .countdown-section__tagline {
+.deck-mode .slide--7.slide--intro .countdown-section__tagline {
   animation: intro-fade 620ms ease-out 1800ms both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .slide--1.slide--intro .reveal__frame,
-  .slide--1.slide--intro .lethanhhon__stack,
-  .slide--1.slide--intro .lethanhhon__pill,
-  .slide--1.slide--intro .lethanhhon__family--groom,
-  .slide--1.slide--intro .lethanhhon__family--bride,
-  .slide--1.slide--intro .lethanhhon__bao,
-  .slide--2.slide--intro .names__side--groom,
-  .slide--2.slide--intro .names__side--bride,
-  .slide--2.slide--intro .names__heart,
-  .slide--2.slide--intro .names__photo,
-  .slide--4.slide--intro .eyebrow,
-  .slide--4.slide--intro .section__title,
-  .slide--4.slide--intro .rule,
-  .slide--4.slide--intro .invite-card__guest,
-  .slide--4.slide--intro .invite-card__line,
-  .slide--5.slide--intro .eyebrow,
-  .slide--5.slide--intro .section__title,
-  .slide--5.slide--intro .rule,
-  .slide--5.slide--intro .venues__item:nth-child(1),
-  .slide--5.slide--intro .venues__item:nth-child(2),
-  .slide--5.slide--intro .event__map,
-  .slide--6.slide--intro .event__venues,
-  .slide--6.slide--intro .calendar,
-  .slide--7.slide--intro .countdown-section__heading,
-  .slide--7.slide--intro .countdown-section__photo,
-  .slide--7.slide--intro .countdown__cell,
-  .slide--7.slide--intro .countdown-section__tagline { animation: none; }
+  .deck-mode .slide--1.slide--intro .reveal__frame,
+  .deck-mode .slide--1.slide--intro .lethanhhon__stack,
+  .deck-mode .slide--1.slide--intro .lethanhhon__pill,
+  .deck-mode .slide--1.slide--intro .lethanhhon__family--groom,
+  .deck-mode .slide--1.slide--intro .lethanhhon__family--bride,
+  .deck-mode .slide--1.slide--intro .lethanhhon__bao,
+  .deck-mode .slide--2.slide--intro .names__side--groom,
+  .deck-mode .slide--2.slide--intro .names__side--bride,
+  .deck-mode .slide--2.slide--intro .names__heart,
+  .deck-mode .slide--2.slide--intro .names__photo,
+  .deck-mode .slide--4.slide--intro .eyebrow,
+  .deck-mode .slide--4.slide--intro .section__title,
+  .deck-mode .slide--4.slide--intro .rule,
+  .deck-mode .slide--4.slide--intro .invite-card__guest,
+  .deck-mode .slide--4.slide--intro .invite-card__line,
+  .deck-mode .slide--5.slide--intro .eyebrow,
+  .deck-mode .slide--5.slide--intro .section__title,
+  .deck-mode .slide--5.slide--intro .rule,
+  .deck-mode .slide--5.slide--intro .venues__item:nth-child(1),
+  .deck-mode .slide--5.slide--intro .venues__item:nth-child(2),
+  .deck-mode .slide--5.slide--intro .event__map,
+  .deck-mode .slide--6.slide--intro .event__venues,
+  .deck-mode .slide--6.slide--intro .calendar,
+  .deck-mode .slide--7.slide--intro .countdown-section__heading,
+  .deck-mode .slide--7.slide--intro .countdown-section__photo,
+  .deck-mode .slide--7.slide--intro .countdown__cell,
+  .deck-mode .slide--7.slide--intro .countdown-section__tagline { animation: none; }
 }
 
-/* =========================================================
-   SLIDE 2 — the two names either side of a heart
-   Both sides take half the row (flex: 1 1 0) so the heart sits on the real
-   centre line even though "Đức Toàn" and "Công Ngân" are not the same width.
-   ========================================================= */
-.names__duo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  gap: clamp(0.5rem, 3vw, 1.1rem);
-}
-
-.names__side {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  line-height: 1.04;
-}
-
-.names__side--groom { align-items: flex-end; text-align: right; }
-.names__side--bride { align-items: flex-start; text-align: left; }
-
-.names__heart {
-  flex: 0 0 auto;
-  font-family: var(--font-serif);
-  font-size: 0.46em;
-  line-height: 1;
-  color: var(--heart);
-}
-
-/* =========================================================
-   AURORA — the fixed background field
-   One layer behind the whole deck instead of a background per slide. Five big
-   soft blobs sit on the body's cream paper texture; app.js throws them to new
-   spots every time the deck moves, so scrolling shifts the colour of the page
-   rather than swapping one picture for another.
-   Each blob is offset by half its own size, which puts its centre on the
-   layer's origin — so the JS only ever has to translate to the point it wants
-   the centre to land on, in plain viewport pixels.
-   ========================================================= */
-.aurora {
-  position: fixed;
-  inset: 0;
-  z-index: 0;           /* .deck is z-index 1, the gate is 100 */
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* Faint cream veil. It used to be strong enough to wash the pale blobs toward
-   white, which is what made one of them read as a white lump instead of a
-   tint; the blobs are tinted and low-alpha now, so the veil only has to take
-   the edge off. */
-.aurora::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(253, 248, 242, 0.26);
-}
-
-/* Every ramp runs to transparent at 100%, not at 65-70%. Stopping short leaves
-   the steepest part of the alpha ramp inside the box, and that reads as a
-   drawn ring around the blob — the "gradient border" look. Running the ramp to
-   the full radius means there is no edge to see. */
-.aurora__blob {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 68vmax;
-  height: 68vmax;
-  margin: -34vmax 0 0 -34vmax;
-  border-radius: 50%;
-  filter: blur(48px);
-  will-change: transform;
-  transition: transform 2.4s cubic-bezier(0.25, 0.8, 0.3, 1);
-}
-
-.aurora__blob:nth-child(1) {
-  background: radial-gradient(circle, rgba(168, 190, 148, 0.5) 0%, rgba(168, 190, 148, 0) 100%);
-}
-
-.aurora__blob:nth-child(2) {
-  width: 80vmax; height: 80vmax; margin: -40vmax 0 0 -40vmax;
-  background: radial-gradient(circle, rgba(195, 211, 176, 0.44) 0%, rgba(195, 211, 176, 0) 100%);
-}
-
-.aurora__blob:nth-child(3) {
-  width: 58vmax; height: 58vmax; margin: -29vmax 0 0 -29vmax;
-  background: radial-gradient(circle, rgba(52, 80, 63, 0.26) 0%, rgba(52, 80, 63, 0) 100%);
-}
-
-.aurora__blob:nth-child(4) {
-  width: 52vmax; height: 52vmax; margin: -26vmax 0 0 -26vmax;
-  background: radial-gradient(circle, rgba(192, 135, 88, 0.18) 0%, rgba(192, 135, 88, 0) 100%);
-}
-
-.aurora__blob:nth-child(5) {
-  width: 72vmax; height: 72vmax; margin: -36vmax 0 0 -36vmax;
-  background: radial-gradient(circle, rgba(31, 58, 46, 0.16) 0%, rgba(31, 58, 46, 0) 100%);
-}
-
-/* Placed once and left alone — see aurora.init(). */
-@media (prefers-reduced-motion: reduce) {
-  .aurora__blob { transition: none; }
-}

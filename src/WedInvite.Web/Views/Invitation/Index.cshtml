@@ -99,9 +99,9 @@
   <div id="wish-toast" class="wish-toast" hidden aria-live="polite"></div>
 
   <main id="content" class="content" hidden>
-    @* The whole background: fixed, never scrolls. Every slide is transparent
-       over it, and app.js throws these blobs to new spots on each slide
-       change. Inside <main> so it stays hidden behind the closed envelope. *@
+    @* The whole background: fixed, never scrolls. Every section is transparent
+       over it, and app.js moves these blobs as the page scrolls. Inside <main>
+       so it stays hidden behind the closed envelope. *@
     <div class="aurora" id="aurora" aria-hidden="true">
       <span class="aurora__blob"></span>
       <span class="aurora__blob"></span>
@@ -110,476 +110,460 @@
       <span class="aurora__blob"></span>
     </div>
 
-    <div class="deck" id="deck">
-      <div class="deck__track" id="deck-track">
-      <section class="slide slide--1" data-slide="1" data-slide-kind="media">
-        <div class="slide__inner">
-          <div class="slide__content">
-          <div class="reveal__frame">
-            <div class="reveal__photo"></div>
-            <div class="reveal__seal" aria-hidden="true"></div>
+    <section class="section-block slide--1" data-slide="1" data-slide-kind="media">
+      <div class="section-block__inner">
+        <div class="section-block__col">
+        <div class="reveal__frame">
+          <div class="reveal__photo"></div>
+          <div class="reveal__seal" aria-hidden="true"></div>
+        </div>
+        <div class="lethanhhon">
+          <div class="lethanhhon__stack">
+            <div class="lethanhhon__rule"></div>
+            <div class="lethanhhon__words">
+              <span>Lễ</span>
+              <span>Thành</span>
+              <span>Hôn</span>
+            </div>
+            <div class="lethanhhon__rule"></div>
           </div>
-          <div class="lethanhhon">
-            <div class="lethanhhon__stack">
-              <div class="lethanhhon__rule"></div>
-              <div class="lethanhhon__words">
-                <span>Lễ</span>
-                <span>Thành</span>
-                <span>Hôn</span>
-              </div>
-              <div class="lethanhhon__rule"></div>
-            </div>
-            <div class="lethanhhon__pill" aria-hidden="true">
-              <div class="ring"></div>
-              <div class="double-h">囍</div>
-            </div>
-            @* Two wrappers, so each family flies in as one block. *@
-            <div class="lethanhhon__parents">
-              <div class="lethanhhon__family lethanhhon__family--groom">
-                <h3>Nhà Trai</h3>
-                <p><span>Ông: @w.GroomParents.Father</span></p>
-                <p><span>Bà: @w.GroomParents.Mother</span></p>
-              </div>
-              <div class="lethanhhon__family lethanhhon__family--bride">
-                <h3>Nhà Gái</h3>
-                <p><span>Ông: @w.BrideParents.Father</span></p>
-                <p><span>Bà: @w.BrideParents.Mother</span></p>
-              </div>
-            </div>
+          <div class="lethanhhon__pill" aria-hidden="true">
+            <div class="ring"></div>
+            <div class="double-h">囍</div>
           </div>
-          <p class="lethanhhon__bao">Trân Trọng Báo Tin Lễ Thành Hôn Của</p>
+          @* Two wrappers, so each family flies in as one block. *@
+          <div class="lethanhhon__parents">
+            <div class="lethanhhon__family lethanhhon__family--groom">
+              <h3>Nhà Trai</h3>
+              <p><span>Ông: @w.GroomParents.Father</span></p>
+              <p><span>Bà: @w.GroomParents.Mother</span></p>
+            </div>
+            <div class="lethanhhon__family lethanhhon__family--bride">
+              <h3>Nhà Gái</h3>
+              <p><span>Ông: @w.BrideParents.Father</span></p>
+              <p><span>Bà: @w.BrideParents.Mother</span></p>
+            </div>
           </div>
         </div>
-      </section>
-
-      <section class="slide slide--2" data-slide="2" data-slide-kind="media">
-        <div class="slide__inner">
-          <div class="slide__content">
-          <h1 class="names__script names__duo">
-            <span class="names__side names__side--groom">
-              @foreach (var line in groomLines)
-              {
-                <span class="names__line">@line</span>
-              }
-            </span>
-            <span class="names__heart" aria-hidden="true">&#9829;</span>
-            <span class="names__side names__side--bride">
-              @foreach (var line in brideLines)
-              {
-                <span class="names__line">@line</span>
-              }
-            </span>
-          </h1>
-          <div class="names__photo"></div>
-          </div>
+        <p class="lethanhhon__bao">Trân Trọng Báo Tin Lễ Thành Hôn Của</p>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="slide slide--3" data-slide="3" data-slide-kind="media">
-        <div class="slide__inner">
-          <div class="slide__content">
-          <p class="names__invite">Trân Trọng Kính Mời</p>
-          @if (Model.IsPersonalised)
-          {
-            <p class="names__guest">@guest!.DetailAddress</p>
-            @if (!string.IsNullOrWhiteSpace(guest.DetailMessage))
+    <section class="section-block slide--2" data-slide="2" data-slide-kind="media">
+      <div class="section-block__inner">
+        <div class="section-block__col">
+        <h1 class="names__script names__duo">
+          <span class="names__side names__side--groom">
+            @foreach (var line in groomLines)
             {
-              <p class="names__personal">@guest.DetailMessage</p>
+              <span class="names__line">@line</span>
             }
-          }
-          <div class="names__pair">
-            <div></div>
-            <div></div>
-          </div>
-          </div>
+          </span>
+          <span class="names__heart" aria-hidden="true">&#9829;</span>
+          <span class="names__side names__side--bride">
+            @foreach (var line in brideLines)
+            {
+              <span class="names__line">@line</span>
+            }
+          </span>
+        </h1>
+        <div class="names__photo"></div>
         </div>
-      </section>
+      </div>
+    </section>
+
+    <section class="section-block slide--3" data-slide="3" data-slide-kind="media">
+      <div class="section-block__inner">
+        <div class="section-block__col">
+        <p class="names__invite">Trân Trọng Kính Mời</p>
+        @if (Model.IsPersonalised)
+        {
+          <p class="names__guest">@guest!.DetailAddress</p>
+          @if (!string.IsNullOrWhiteSpace(guest.DetailMessage))
+          {
+            <p class="names__personal">@guest.DetailMessage</p>
+          }
+        }
+        <div class="names__pair">
+          <div></div>
+          <div></div>
+        </div>
+        </div>
+      </div>
+    </section>
 
 @if (Model.ShowPersonalParty)
 {
-      <section class="slide slide--4 slide--invite" data-slide="4" data-slide-kind="text">
-        <div class="slide__inner">
-          <div class="slide__content">
-          <p class="eyebrow">Riêng Dành Cho Bạn</p>
-          <h2 class="section__title">Trân Trọng Kính Mời</h2>
-          <div class="rule"></div>
-          <p class="invite-card__guest">@guest!.DetailAddress</p>
-          <p class="invite-card__line">
-            Đến dự tiệc mừng vào lúc
-            <strong>@VietnameseDate.Time(Model.PartyAt!.Value)</strong>,
-            @VietnameseDate.DayOfWeek(Model.PartyAt.Value)
-            ngày <strong>@VietnameseDate.FullDate(Model.PartyAt.Value)</strong>
-            tại <strong>@Model.PartyVenue!.SideLabel</strong>
-          </p>
-          </div>
+    <section class="section-block section-block--invite slide--4" data-slide="4" data-slide-kind="text">
+      <div class="section-block__inner">
+        <div class="section-block__col">
+        <p class="eyebrow">Riêng Dành Cho Bạn</p>
+        <h2 class="section__title">Trân Trọng Kính Mời</h2>
+        <div class="rule"></div>
+        <p class="invite-card__guest">@guest!.DetailAddress</p>
+        <p class="invite-card__line">
+          Đến dự tiệc mừng vào lúc
+          <strong>@VietnameseDate.Time(Model.PartyAt!.Value)</strong>,
+          @VietnameseDate.DayOfWeek(Model.PartyAt.Value)
+          ngày <strong>@VietnameseDate.FullDate(Model.PartyAt.Value)</strong>
+          tại <strong>@Model.PartyVenue!.SideLabel</strong>
+        </p>
         </div>
-      </section>
+      </div>
+    </section>
 }
 
-      <section class="slide slide--5" data-slide="5" data-slide-kind="text">
-        <div class="slide__inner">
-          <div class="slide__content">
-          <p class="eyebrow">Địa Điểm</p>
-          <h2 class="section__title">Địa Điểm Tổ Chức</h2>
-          <div class="rule"></div>
-          <div class="venues">
-            @foreach (var venue in w.AllVenues)
-            {
-              <div class="venues__item">
-                <p class="venues__side">@venue.SideLabel</p>
-                <p class="venues__addr">@venue.Address</p>
-                @if (!string.IsNullOrWhiteSpace(venue.MapUrl))
-                {
-                  <a class="event__map" href="@venue.MapUrl" target="_blank" rel="noopener">Xem chỉ đường</a>
-                }
-              </div>
-            }
-          </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="slide slide--6 slide--event" data-slide="6" data-slide-kind="text">
-        <div class="slide__inner">
-          <div class="slide__content">
-          <div class="event__info">
-            <p class="event__title">LỄ THÀNH HÔN</p>
-            <p class="event__time">Vào Lúc @VietnameseDate.Time(w.CeremonyAt)</p>
-
-            <div class="event__date-block">
-              <span class="event__day-label">@VietnameseDate.DayOfWeek(w.CeremonyAt)</span>
-              <span class="event__day-num">@VietnameseDate.Local(w.CeremonyAt).Day</span>
-              <span class="event__month">@VietnameseDate.Local(w.CeremonyAt).Month - @VietnameseDate.Local(w.CeremonyAt).Year</span>
-            </div>
-            @if (!string.IsNullOrWhiteSpace(w.LunarDate))
-            {
-              <p class="event__lunar">@w.LunarDate</p>
-            }
-
-            <div class="event__venues">
-              <div class="event__venue-item">
-                <p class="event__venue-side">Tại @Model.CeremonyVenue.SideLabel</p>
-                <p class="event__addr">@Model.CeremonyVenue.Address</p>
-                <a class="event__map" href="@Model.CeremonyVenue.MapUrl" target="_blank" rel="noopener">Xem chỉ đường</a>
-              </div>
-            </div>
-          </div>
-
-          <div class="calendar" id="calendar"
-               data-year="@VietnameseDate.Local(w.CeremonyAt).Year"
-               data-month="@VietnameseDate.Local(w.CeremonyAt).Month"
-               data-target-day="@VietnameseDate.Local(w.CeremonyAt).Day">
-            <p class="calendar__head">Tháng @VietnameseDate.Local(w.CeremonyAt).Month / @VietnameseDate.Local(w.CeremonyAt).Year</p>
-            <div class="calendar__grid">
-              <span class="calendar__dow">T2</span>
-              <span class="calendar__dow">T3</span>
-              <span class="calendar__dow">T4</span>
-              <span class="calendar__dow">T5</span>
-              <span class="calendar__dow">T6</span>
-              <span class="calendar__dow">T7</span>
-              <span class="calendar__dow">CN</span>
-              <!-- days injected by app.js -->
-            </div>
-          </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="slide slide--7 slide--countdown" data-slide="7" data-slide-kind="media">
-        <div class="slide__inner">
-          <div class="slide__content">
-          <div class="countdown-section__left">
-            <div class="countdown-section__heading">
-              <span>Wedding</span>
-              <span>Countdown</span>
-            </div>
-            <div class="countdown" id="countdown" data-target="@VietnameseDate.Iso(Model.CountdownTarget)">
-              <div class="countdown__cell"><span class="countdown__num" data-unit="days">--</span><span class="countdown__label">Ngày</span></div>
-              <div class="countdown__cell"><span class="countdown__num" data-unit="hours">--</span><span class="countdown__label">Giờ</span></div>
-              <div class="countdown__cell"><span class="countdown__num" data-unit="minutes">--</span><span class="countdown__label">Phút</span></div>
-              <div class="countdown__cell"><span class="countdown__num" data-unit="seconds">--</span><span class="countdown__label">Giây</span></div>
-            </div>
-            <p class="countdown-section__tagline">Until we officially become Mr. &amp; Mrs.</p>
-          </div>
-          <div class="countdown-section__photo"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="slide slide--8 slide--album" data-slide="8" data-slide-kind="media">
-        <div class="slide__inner">
-          <div class="slide__content">
-          <p class="album__title">Album</p>
-          <p class="album__tag">Love is a journey that grows deeper with every step we take together</p>
-          <div class="album-grid">
-            <div class="album-grid__item" style="background-image:url('@Url.Content("~/assets/gallery-1.jpg")')"></div>
-            <div class="album-grid__item" style="background-image:url('@Url.Content("~/assets/gallery-2.jpg")')"></div>
-            <div class="album-grid__item" style="background-image:url('@Url.Content("~/assets/gallery-3.jpg")')"></div>
-            <div class="album-grid__item" style="background-image:url('@Url.Content("~/assets/gallery-4.jpg")')"></div>
-          </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="slide slide--9 slide--album" data-slide="9" data-slide-kind="media">
-        <div class="slide__inner">
-          <div class="slide__content">
-          <p class="album__tag album__tag--top">Every picture, a promise kept</p>
-          <div class="album-grid album-grid--feature">
-            <div class="album-grid__item album-grid__item--wide" style="background-image:url('@Url.Content("~/assets/album-big.jpg")')"></div>
-            <div class="album-grid__item" style="background-image:url('@Url.Content("~/assets/couple-main.jpg")')"></div>
-            <div class="album-grid__item" style="background-image:url('@Url.Content("~/assets/groom.jpg")')"></div>
-          </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="slide slide--10" data-slide="10" data-slide-kind="text">
-        <div class="slide__inner">
-          <div class="slide__content">
-          <p class="eyebrow">Xác Nhận</p>
-          <h2 class="section__title">Bạn Có Đến Không?</h2>
-          <div class="rule"></div>
-          <form id="rsvp-form" class="form" method="post"
-                asp-controller="Invitation" asp-action="Rsvp"
-                asp-route-customerId="@guest?.Slug">
-            @Html.AntiForgeryToken()
-            <label class="field">
-              <span>Tên Của Bạn</span>
-              <input name="Name" type="text" required maxlength="120"
-                     value="@(Model.ExistingRsvp?.Name ?? guest?.DisplayName)"
-                     placeholder="Ví dụ: Anh Hùng" />
-            </label>
-            <fieldset class="field field--radio">
-              <legend>Bạn Sẽ Đến Chứ?</legend>
-              <label class="radio">
-                <input type="radio" name="Attending" value="Yes" required
-                       checked="@(Model.ExistingRsvp?.Attending == AttendanceStatus.Yes)" />
-                <span>🎉 Có chứ, không thể vắng!</span>
-              </label>
-              <label class="radio">
-                <input type="radio" name="Attending" value="Tentative"
-                       checked="@(Model.ExistingRsvp?.Attending == AttendanceStatus.Tentative)" />
-                <span>🤔 Còn đang xem lịch</span>
-              </label>
-              <label class="radio">
-                <input type="radio" name="Attending" value="No"
-                       checked="@(Model.ExistingRsvp?.Attending == AttendanceStatus.No)" />
-                <span>😢 Tiếc quá, mình bận mất rồi</span>
-              </label>
-            </fieldset>
-            <label class="field">
-              <span>Số Người Đi Cùng</span>
-              <input name="Seats" type="number" min="0" max="20"
-                     value="@(Model.ExistingRsvp?.Seats ?? (guest?.InvitedSeats is > 0 ? guest.InvitedSeats : 1))" />
-            </label>
-            <label class="field">
-              <span>Ghi Chú</span>
-              <input name="Note" type="text" maxlength="300"
-                     value="@Model.ExistingRsvp?.Note"
-                     placeholder="Dị ứng, người đi cùng, v.v." />
-            </label>
-            <input class="hp" type="text" name="Website" tabindex="-1" autocomplete="off" />
-            <button type="submit" class="btn btn--primary">Gửi Xác Nhận</button>
-            <div id="rsvp-msg">
-              @if (Model.ExistingRsvp is not null)
+    <section class="section-block slide--5" data-slide="5" data-slide-kind="text">
+      <div class="section-block__inner">
+        <div class="section-block__col">
+        <p class="eyebrow">Địa Điểm</p>
+        <h2 class="section__title">Địa Điểm Tổ Chức</h2>
+        <div class="rule"></div>
+        <div class="venues">
+          @foreach (var venue in w.AllVenues)
+          {
+            <div class="venues__item">
+              <p class="venues__side">@venue.SideLabel</p>
+              <p class="venues__addr">@venue.Address</p>
+              @if (!string.IsNullOrWhiteSpace(venue.MapUrl))
               {
-                <p class="form__msg form__msg--ok">Bạn đã xác nhận rồi — gửi lại để thay đổi nhé 🌿</p>
+                <a class="event__map" href="@venue.MapUrl" target="_blank" rel="noopener">Xem chỉ đường</a>
               }
             </div>
-          </form>
+          }
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block section-block--event slide--6" data-slide="6" data-slide-kind="text">
+      <div class="section-block__inner">
+        <div class="section-block__col">
+        <div class="event__info">
+          <p class="event__title">LỄ THÀNH HÔN</p>
+          <p class="event__time">Vào Lúc @VietnameseDate.Time(w.CeremonyAt)</p>
+
+          <div class="event__date-block">
+            <span class="event__day-label">@VietnameseDate.DayOfWeek(w.CeremonyAt)</span>
+            <span class="event__day-num">@VietnameseDate.Local(w.CeremonyAt).Day</span>
+            <span class="event__month">@VietnameseDate.Local(w.CeremonyAt).Month - @VietnameseDate.Local(w.CeremonyAt).Year</span>
+          </div>
+          @if (!string.IsNullOrWhiteSpace(w.LunarDate))
+          {
+            <p class="event__lunar">@w.LunarDate</p>
+          }
+
+          <div class="event__venues">
+            <div class="event__venue-item">
+              <p class="event__venue-side">Tại @Model.CeremonyVenue.SideLabel</p>
+              <p class="event__addr">@Model.CeremonyVenue.Address</p>
+              <a class="event__map" href="@Model.CeremonyVenue.MapUrl" target="_blank" rel="noopener">Xem chỉ đường</a>
+            </div>
           </div>
         </div>
-      </section>
 
-      <section class="slide slide--11" data-slide="11" data-slide-kind="text">
-        <div class="slide__inner">
-          <div class="slide__content">
-          <p class="eyebrow">Sổ Lưu Bút</p>
-          <h2 class="section__title">Lời Chúc Cho Hai Mình</h2>
-          <div class="rule"></div>
-          <form id="wish-form" class="form" method="post"
-                asp-controller="Invitation" asp-action="Wish"
-                asp-route-customerId="@guest?.Slug">
-            @Html.AntiForgeryToken()
-            <label class="field">
-              <span>Tên Của Bạn</span>
-              <input name="Name" type="text" required maxlength="120"
-                     value="@guest?.FullAddress" placeholder="Tên bạn" />
+        <div class="calendar" id="calendar"
+             data-year="@VietnameseDate.Local(w.CeremonyAt).Year"
+             data-month="@VietnameseDate.Local(w.CeremonyAt).Month"
+             data-target-day="@VietnameseDate.Local(w.CeremonyAt).Day">
+          <p class="calendar__head">Tháng @VietnameseDate.Local(w.CeremonyAt).Month / @VietnameseDate.Local(w.CeremonyAt).Year</p>
+          <div class="calendar__grid">
+            <span class="calendar__dow">T2</span>
+            <span class="calendar__dow">T3</span>
+            <span class="calendar__dow">T4</span>
+            <span class="calendar__dow">T5</span>
+            <span class="calendar__dow">T6</span>
+            <span class="calendar__dow">T7</span>
+            <span class="calendar__dow">CN</span>
+            <!-- days injected by app.js -->
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block section-block--countdown slide--7" data-slide="7" data-slide-kind="media">
+      <div class="section-block__inner">
+        <div class="section-block__col">
+        <div class="countdown-section__left">
+          <div class="countdown-section__heading">
+            <span>Wedding</span>
+            <span>Countdown</span>
+          </div>
+          <div class="countdown" id="countdown" data-target="@VietnameseDate.Iso(Model.CountdownTarget)">
+            <div class="countdown__cell"><span class="countdown__num" data-unit="days">--</span><span class="countdown__label">Ngày</span></div>
+            <div class="countdown__cell"><span class="countdown__num" data-unit="hours">--</span><span class="countdown__label">Giờ</span></div>
+            <div class="countdown__cell"><span class="countdown__num" data-unit="minutes">--</span><span class="countdown__label">Phút</span></div>
+            <div class="countdown__cell"><span class="countdown__num" data-unit="seconds">--</span><span class="countdown__label">Giây</span></div>
+          </div>
+          <p class="countdown-section__tagline">Until we officially become Mr. &amp; Mrs.</p>
+        </div>
+        <div class="countdown-section__photo"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block section-block--album slide--8" data-slide="8" data-slide-kind="media">
+      <div class="section-block__inner">
+        <div class="section-block__col">
+        <p class="album__title">Album</p>
+        <p class="album__tag">Love is a journey that grows deeper with every step we take together</p>
+        <div class="album-grid">
+          <div class="album-grid__item" style="background-image:url('@Url.Content("~/assets/gallery-1.jpg")')"></div>
+          <div class="album-grid__item" style="background-image:url('@Url.Content("~/assets/gallery-2.jpg")')"></div>
+          <div class="album-grid__item" style="background-image:url('@Url.Content("~/assets/gallery-3.jpg")')"></div>
+          <div class="album-grid__item" style="background-image:url('@Url.Content("~/assets/gallery-4.jpg")')"></div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block section-block--album slide--9" data-slide="9" data-slide-kind="media">
+      <div class="section-block__inner">
+        <div class="section-block__col">
+        <p class="album__tag album__tag--top">Every picture, a promise kept</p>
+        <div class="album-grid album-grid--feature">
+          <div class="album-grid__item album-grid__item--wide" style="background-image:url('@Url.Content("~/assets/album-big.jpg")')"></div>
+          <div class="album-grid__item" style="background-image:url('@Url.Content("~/assets/couple-main.jpg")')"></div>
+          <div class="album-grid__item" style="background-image:url('@Url.Content("~/assets/groom.jpg")')"></div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block slide--10" data-slide="10" data-slide-kind="text">
+      <div class="section-block__inner">
+        <div class="section-block__col">
+        <p class="eyebrow">Xác Nhận</p>
+        <h2 class="section__title">Bạn Có Đến Không?</h2>
+        <div class="rule"></div>
+        <form id="rsvp-form" class="form" method="post"
+              asp-controller="Invitation" asp-action="Rsvp"
+              asp-route-customerId="@guest?.Slug">
+          @Html.AntiForgeryToken()
+          <label class="field">
+            <span>Tên Của Bạn</span>
+            <input name="Name" type="text" required maxlength="120"
+                   value="@(Model.ExistingRsvp?.Name ?? guest?.DisplayName)"
+                   placeholder="Ví dụ: Anh Hùng" />
+          </label>
+          <fieldset class="field field--radio">
+            <legend>Bạn Sẽ Đến Chứ?</legend>
+            <label class="radio">
+              <input type="radio" name="Attending" value="Yes" required
+                     checked="@(Model.ExistingRsvp?.Attending == AttendanceStatus.Yes)" />
+              <span>🎉 Có chứ, không thể vắng!</span>
             </label>
-            <label class="field">
-              <span>Lời Chúc</span>
-              <textarea name="Message" required maxlength="500" rows="4" placeholder="Chúc hai bạn..."></textarea>
+            <label class="radio">
+              <input type="radio" name="Attending" value="Tentative"
+                     checked="@(Model.ExistingRsvp?.Attending == AttendanceStatus.Tentative)" />
+              <span>🤔 Còn đang xem lịch</span>
             </label>
-            <input class="hp" type="text" name="Website" tabindex="-1" autocomplete="off" />
-            <button type="submit" class="btn btn--primary">Gửi Lời Chúc</button>
-            <div id="wish-msg"></div>
-          </form>
-          <div id="wishes-wall">
-            <partial name="_WishList" model="Model.Wishes" />
-          </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="slide slide--12" data-slide="12" data-slide-kind="text">
-        <div class="slide__inner">
-          <div class="slide__content">
-          <p class="eyebrow">Hộp Mừng Cưới</p>
-          <h2 class="section__title">Gửi Lời Chúc</h2>
-          <div class="rule"></div>
-          <p class="gift__text">Sự hiện diện của bạn là món quà lớn nhất. Nếu muốn gửi thêm một chút yêu thương, bạn có thể quét mã QR bên dưới.</p>
-          <div class="gift__buttons">
-            <button class="btn btn--primary" data-qr
-                    data-qr-title="@w.GroomBank.Title"
-                    data-qr-bank="@w.GroomBank.Bank"
-                    data-qr-account="@w.GroomBank.Account"
-                    data-qr-image="@Url.Content("~/" + w.GroomBank.QrImage)">QR Chú Rể</button>
-            <button class="btn btn--primary" data-qr
-                    data-qr-title="@w.BrideBank.Title"
-                    data-qr-bank="@w.BrideBank.Bank"
-                    data-qr-account="@w.BrideBank.Account"
-                    data-qr-image="@Url.Content("~/" + w.BrideBank.QrImage)">QR Cô Dâu</button>
-          </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="slide slide--13" data-slide="13" data-slide-kind="text">
-        <div class="slide__inner">
-          <div class="slide__content">
-          <p class="eyebrow">Hỏi &amp; Đáp</p>
-          <h2 class="section__title">Câu Hỏi Thường Gặp</h2>
-          <div class="rule"></div>
-          <div class="faq">
-            <details class="faq__item">
-              <summary>🚗 Có chỗ đỗ xe không?</summary>
-              <p>Có ạ! Cả nhà trai và nhà gái đều có chỗ đỗ xe cho ô tô và xe máy, bạn cứ yên tâm đến nhé 🚗</p>
-            </details>
-            <details class="faq__item">
-              <summary>👗 Mặc gì cho phù hợp?</summary>
-              <p>Trang phục lịch sự, kín đáo — tông pastel hoặc xanh sage rất hợp với concept cưới của tụi mình ✨</p>
-            </details>
-            <details class="faq__item">
-              <summary>🎁 Mình muốn tặng quà thì sao?</summary>
-              <p>Sự hiện diện của bạn đã là món quà lớn. Nếu muốn gửi mừng cưới, bạn có thể quét mã QR ở phần Hộp Mừng Cưới phía trên.</p>
-            </details>
-            <details class="faq__item">
-              <summary>📷 Có chụp ảnh kỷ niệm không?</summary>
-              <p>Tụi mình có ekip chụp ảnh trong ngày cưới. Nếu bạn chụp được tấm nào đẹp, đừng ngần ngại chia sẻ với chúng mình nha 📸</p>
-            </details>
-            <details class="faq__item">
-              <summary>🤝 Có cần xác nhận tham dự không?</summary>
-              <p>Có, bạn vui lòng xác nhận giúp tụi mình trước ngày <b>@VietnameseDate.FullDate(w.RsvpBy)</b> ở form phía trên để chuẩn bị chu đáo nhé.</p>
-            </details>
-          </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="slide slide--14" data-slide="14" data-slide-kind="text">
-        <div class="slide__inner">
-          <div class="slide__content">
-          <p class="eyebrow">Cần Hỗ Trợ?</p>
-          <h2 class="section__title">Liên Hệ</h2>
-          <div class="rule"></div>
-
-          <div class="contact">
-            @if (w.Contacts.Count == 0)
+            <label class="radio">
+              <input type="radio" name="Attending" value="No"
+                     checked="@(Model.ExistingRsvp?.Attending == AttendanceStatus.No)" />
+              <span>😢 Tiếc quá, mình bận mất rồi</span>
+            </label>
+          </fieldset>
+          <label class="field">
+            <span>Số Người Đi Cùng</span>
+            <input name="Seats" type="number" min="0" max="20"
+                   value="@(Model.ExistingRsvp?.Seats ?? (guest?.InvitedSeats is > 0 ? guest.InvitedSeats : 1))" />
+          </label>
+          <label class="field">
+            <span>Ghi Chú</span>
+            <input name="Note" type="text" maxlength="300"
+                   value="@Model.ExistingRsvp?.Note"
+                   placeholder="Dị ứng, người đi cùng, v.v." />
+          </label>
+          <input class="hp" type="text" name="Website" tabindex="-1" autocomplete="off" />
+          <button type="submit" class="btn btn--primary">Gửi Xác Nhận</button>
+          <div id="rsvp-msg">
+            @if (Model.ExistingRsvp is not null)
             {
-              <p class="contact__empty">Đang cập nhật số liên hệ.</p>
-            }
-            else
-            {
-              <div class="contact__panel">
-                @foreach (var contact in w.Contacts)
-                {
-                  <div class="contact__row">
-                    <span class="contact__role">@contact.Role</span>
-                    <span class="contact__name">@contact.Name</span>
-                    <a class="contact__phone" href="@contact.TelHref">@contact.Phone</a>
-                  </div>
-                }
-              </div>
+              <p class="form__msg form__msg--ok">Bạn đã xác nhận rồi — gửi lại để thay đổi nhé 🌿</p>
             }
           </div>
-          </div>
+        </form>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="slide slide--15" data-slide="15" data-slide-kind="text">
-        <div class="slide__inner">
-          <div class="slide__content">
+    <section class="section-block slide--11" data-slide="11" data-slide-kind="text">
+      <div class="section-block__inner">
+        <div class="section-block__col">
+        <p class="eyebrow">Sổ Lưu Bút</p>
+        <h2 class="section__title">Lời Chúc Cho Hai Mình</h2>
+        <div class="rule"></div>
+        <form id="wish-form" class="form" method="post"
+              asp-controller="Invitation" asp-action="Wish"
+              asp-route-customerId="@guest?.Slug">
+          @Html.AntiForgeryToken()
+          <label class="field">
+            <span>Tên Của Bạn</span>
+            <input name="Name" type="text" required maxlength="120"
+                   value="@guest?.FullAddress" placeholder="Tên bạn" />
+          </label>
+          <label class="field">
+            <span>Lời Chúc</span>
+            <textarea name="Message" required maxlength="500" rows="4" placeholder="Chúc hai bạn..."></textarea>
+          </label>
+          <input class="hp" type="text" name="Website" tabindex="-1" autocomplete="off" />
+          <button type="submit" class="btn btn--primary">Gửi Lời Chúc</button>
+          <div id="wish-msg"></div>
+        </form>
+        <div id="wishes-wall">
+          <partial name="_WishList" model="Model.Wishes" />
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block slide--12" data-slide="12" data-slide-kind="text">
+      <div class="section-block__inner">
+        <div class="section-block__col">
+        <p class="eyebrow">Hộp Mừng Cưới</p>
+        <h2 class="section__title">Gửi Lời Chúc</h2>
+        <div class="rule"></div>
+        <p class="gift__text">Sự hiện diện của bạn là món quà lớn nhất. Nếu muốn gửi thêm một chút yêu thương, bạn có thể quét mã QR bên dưới.</p>
+        <div class="gift__buttons">
+          <button class="btn btn--primary" data-qr
+                  data-qr-title="@w.GroomBank.Title"
+                  data-qr-bank="@w.GroomBank.Bank"
+                  data-qr-account="@w.GroomBank.Account"
+                  data-qr-image="@Url.Content("~/" + w.GroomBank.QrImage)">QR Chú Rể</button>
+          <button class="btn btn--primary" data-qr
+                  data-qr-title="@w.BrideBank.Title"
+                  data-qr-bank="@w.BrideBank.Bank"
+                  data-qr-account="@w.BrideBank.Account"
+                  data-qr-image="@Url.Content("~/" + w.BrideBank.QrImage)">QR Cô Dâu</button>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block slide--13" data-slide="13" data-slide-kind="text">
+      <div class="section-block__inner">
+        <div class="section-block__col">
+        <p class="eyebrow">Hỏi &amp; Đáp</p>
+        <h2 class="section__title">Câu Hỏi Thường Gặp</h2>
+        <div class="rule"></div>
+        <div class="faq">
+          <details class="faq__item">
+            <summary>🚗 Có chỗ đỗ xe không?</summary>
+            <p>Có ạ! Cả nhà trai và nhà gái đều có chỗ đỗ xe cho ô tô và xe máy, bạn cứ yên tâm đến nhé 🚗</p>
+          </details>
+          <details class="faq__item">
+            <summary>👗 Mặc gì cho phù hợp?</summary>
+            <p>Trang phục lịch sự, kín đáo — tông pastel hoặc xanh sage rất hợp với concept cưới của tụi mình ✨</p>
+          </details>
+          <details class="faq__item">
+            <summary>🎁 Mình muốn tặng quà thì sao?</summary>
+            <p>Sự hiện diện của bạn đã là món quà lớn. Nếu muốn gửi mừng cưới, bạn có thể quét mã QR ở phần Hộp Mừng Cưới phía trên.</p>
+          </details>
+          <details class="faq__item">
+            <summary>📷 Có chụp ảnh kỷ niệm không?</summary>
+            <p>Tụi mình có ekip chụp ảnh trong ngày cưới. Nếu bạn chụp được tấm nào đẹp, đừng ngần ngại chia sẻ với chúng mình nha 📸</p>
+          </details>
+          <details class="faq__item">
+            <summary>🤝 Có cần xác nhận tham dự không?</summary>
+            <p>Có, bạn vui lòng xác nhận giúp tụi mình trước ngày <b>@VietnameseDate.FullDate(w.RsvpBy)</b> ở form phía trên để chuẩn bị chu đáo nhé.</p>
+          </details>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block slide--14" data-slide="14" data-slide-kind="text">
+      <div class="section-block__inner">
+        <div class="section-block__col">
+        <p class="eyebrow">Cần Hỗ Trợ?</p>
+        <h2 class="section__title">Liên Hệ</h2>
+        <div class="rule"></div>
+
+        <div class="contact">
+          @if (w.Contacts.Count == 0)
+          {
+            <p class="contact__empty">Đang cập nhật số liên hệ.</p>
+          }
+          else
+          {
+            <div class="contact__panel">
+              @foreach (var contact in w.Contacts)
+              {
+                <div class="contact__row">
+                  <span class="contact__role">@contact.Role</span>
+                  <span class="contact__name">@contact.Name</span>
+                  <a class="contact__phone" href="@contact.TelHref">@contact.Phone</a>
+                </div>
+              }
+            </div>
+          }
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block slide--15" data-slide="15" data-slide-kind="text">
+      <div class="section-block__inner">
+        <div class="section-block__col">
 <p class="eyebrow">Đố Vui</p>
 <h2 class="section__title">Thử Xem Bạn Biết Gì</h2>
 <div class="rule"></div>
 
 <div class="tabs" data-tabs="quiz">
-  <div class="tabs__list" role="tablist" aria-label="Câu đố">
-    <button type="button" class="tabs__tab tabs__tab--active" role="tab"
-            id="quiz-tab-1" aria-controls="quiz-panel-1" aria-selected="true"
-            data-tab="1">Câu 1</button>
-    <button type="button" class="tabs__tab" role="tab"
-            id="quiz-tab-2" aria-controls="quiz-panel-2" aria-selected="false"
-            data-tab="2">Câu 2</button>
-  </div>
-
-  <div class="tabs__panel" role="tabpanel" id="quiz-panel-1"
-       aria-labelledby="quiz-tab-1" data-panel="1">
-    <p class="quiz__question">Ai cầu hôn trước?</p>
-    <div class="quiz" data-quiz-answer="@w.QuizAnswer"
-         data-quiz-correct="Đúng rồi! Chú rể đã quỳ gối cầu hôn 💍"
-         data-quiz-wrong="Sai mất rồi 😆 thử lại nhé!">
-      <button type="button" class="btn btn--ghost" data-quiz="groom">Chú rể</button>
-      <button type="button" class="btn btn--ghost" data-quiz="bride">Cô dâu</button>
-      <button type="button" class="btn btn--ghost" data-quiz="both">Cả hai cùng lúc</button>
-    </div>
-    <p class="quiz__msg"></p>
-  </div>
-
-  <div class="tabs__panel" role="tabpanel" id="quiz-panel-2"
-       aria-labelledby="quiz-tab-2" data-panel="2" hidden>
-    <p class="quiz__question">Ai nói “thương” trước?</p>
-    <div class="quiz" data-quiz-answer="@w.QuizAnswer2"
-         data-quiz-correct="Chính xác! Cô dâu mạnh dạn hơn đó 💕"
-         data-quiz-wrong="Chưa đúng, thử lại nha 😄">
-      <button type="button" class="btn btn--ghost" data-quiz="groom">Chú rể</button>
-      <button type="button" class="btn btn--ghost" data-quiz="bride">Cô dâu</button>
-      <button type="button" class="btn btn--ghost" data-quiz="both">Cả hai cùng lúc</button>
-    </div>
-    <p class="quiz__msg"></p>
-  </div>
+<div class="tabs__list" role="tablist" aria-label="Câu đố">
+  <button type="button" class="tabs__tab tabs__tab--active" role="tab"
+          id="quiz-tab-1" aria-controls="quiz-panel-1" aria-selected="true"
+          data-tab="1">Câu 1</button>
+  <button type="button" class="tabs__tab" role="tab"
+          id="quiz-tab-2" aria-controls="quiz-panel-2" aria-selected="false"
+          data-tab="2">Câu 2</button>
 </div>
-          </div>
-        </div>
-      </section>
 
-      <section class="slide slide--16 slide--thankyou" data-slide="16" data-slide-kind="media">
-        <div class="slide__inner">
-          <div class="slide__content">
-          <div class="thankyou__photo"></div>
-          <p class="thankyou__text">Thank You!</p>
-          <p class="thankyou__sig">— @w.GroomName &amp; @w.BrideName —</p>
-          <footer class="footer">
-            <p>Made with love · @w.CoupleNames · @VietnameseDate.Local(w.CeremonyAt).Year</p>
-          </footer>
-          </div>
+<div class="tabs__panel" role="tabpanel" id="quiz-panel-1"
+     aria-labelledby="quiz-tab-1" data-panel="1">
+  <p class="quiz__question">Ai cầu hôn trước?</p>
+  <div class="quiz" data-quiz-answer="@w.QuizAnswer"
+       data-quiz-correct="Đúng rồi! Chú rể đã quỳ gối cầu hôn 💍"
+       data-quiz-wrong="Sai mất rồi 😆 thử lại nhé!">
+    <button type="button" class="btn btn--ghost" data-quiz="groom">Chú rể</button>
+    <button type="button" class="btn btn--ghost" data-quiz="bride">Cô dâu</button>
+    <button type="button" class="btn btn--ghost" data-quiz="both">Cả hai cùng lúc</button>
+  </div>
+  <p class="quiz__msg"></p>
+</div>
+
+<div class="tabs__panel" role="tabpanel" id="quiz-panel-2"
+     aria-labelledby="quiz-tab-2" data-panel="2" hidden>
+  <p class="quiz__question">Ai nói “thương” trước?</p>
+  <div class="quiz" data-quiz-answer="@w.QuizAnswer2"
+       data-quiz-correct="Chính xác! Cô dâu mạnh dạn hơn đó 💕"
+       data-quiz-wrong="Chưa đúng, thử lại nha 😄">
+    <button type="button" class="btn btn--ghost" data-quiz="groom">Chú rể</button>
+    <button type="button" class="btn btn--ghost" data-quiz="bride">Cô dâu</button>
+    <button type="button" class="btn btn--ghost" data-quiz="both">Cả hai cùng lúc</button>
+  </div>
+  <p class="quiz__msg"></p>
+</div>
+</div>
         </div>
-      </section>
       </div>
-    </div>
+    </section>
 
-    <div class="deck__progress"><span class="deck__progress-bar" id="deck-progress"></span></div>
-
-    <div class="deck__hud" id="deck-hud">
-      <button type="button" class="deck__hint" id="deck-hint" aria-label="Trang tiếp">
-        <span class="deck__hint-text">Cuộn để xem tiếp</span>
-        <span class="deck__hint-arrow" aria-hidden="true"></span>
-      </button>
-      <p class="deck__counter" aria-live="polite">
-        <span id="deck-current">1</span><span class="deck__slash">/</span><span id="deck-total">16</span>
-      </p>
-    </div>
+    <section class="section-block section-block--thankyou slide--16" data-slide="16" data-slide-kind="media">
+      <div class="section-block__inner">
+        <div class="section-block__col">
+        <div class="thankyou__photo"></div>
+        <p class="thankyou__text">Thank You!</p>
+        <p class="thankyou__sig">— @w.GroomName &amp; @w.BrideName —</p>
+        <footer class="footer">
+          <p>Made with love · @w.CoupleNames · @VietnameseDate.Local(w.CeremonyAt).Year</p>
+        </footer>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ╔══ QR Modal ══╗ -->
