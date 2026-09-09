@@ -99,10 +99,20 @@
   <div id="wish-toast" class="wish-toast" hidden aria-live="polite"></div>
 
   <main id="content" class="content" hidden>
+    @* The whole background: fixed, never scrolls. Every slide is transparent
+       over it, and app.js throws these blobs to new spots on each slide
+       change. Inside <main> so it stays hidden behind the closed envelope. *@
+    <div class="aurora" id="aurora" aria-hidden="true">
+      <span class="aurora__blob"></span>
+      <span class="aurora__blob"></span>
+      <span class="aurora__blob"></span>
+      <span class="aurora__blob"></span>
+      <span class="aurora__blob"></span>
+    </div>
+
     <div class="deck" id="deck">
       <div class="deck__track" id="deck-track">
-      <section class="slide slide--1" data-slide="1" data-slide-bg="couple-main" data-slide-kind="media">
-        <span class="slide__scrim" aria-hidden="true"></span>
+      <section class="slide slide--1" data-slide="1" data-slide-kind="media">
         <div class="slide__inner">
           <div class="slide__content">
           <div class="reveal__frame">
@@ -142,8 +152,7 @@
         </div>
       </section>
 
-      <section class="slide slide--2" data-slide="2" data-slide-bg="hero" data-slide-kind="media">
-        <span class="slide__scrim" aria-hidden="true"></span>
+      <section class="slide slide--2" data-slide="2" data-slide-kind="media">
         <div class="slide__inner">
           <div class="slide__content">
           <h1 class="names__script names__duo">
@@ -166,8 +175,7 @@
         </div>
       </section>
 
-      <section class="slide slide--3" data-slide="3" data-slide-bg="couple-main" data-slide-kind="media">
-        <span class="slide__scrim" aria-hidden="true"></span>
+      <section class="slide slide--3" data-slide="3" data-slide-kind="media">
         <div class="slide__inner">
           <div class="slide__content">
           <p class="names__invite">Trân Trọng Kính Mời</p>
@@ -189,8 +197,7 @@
 
 @if (Model.ShowPersonalParty)
 {
-      <section class="slide slide--4 slide--invite" data-slide="4" data-slide-bg="hero" data-slide-kind="text">
-        <span class="slide__scrim" aria-hidden="true"></span>
+      <section class="slide slide--4 slide--invite" data-slide="4" data-slide-kind="text">
         <div class="slide__inner">
           <div class="slide__content">
           <p class="eyebrow">Riêng Dành Cho Bạn</p>
@@ -209,8 +216,7 @@
       </section>
 }
 
-      <section class="slide slide--5" data-slide="5" data-slide-bg="hero" data-slide-kind="text">
-        <span class="slide__scrim" aria-hidden="true"></span>
+      <section class="slide slide--5" data-slide="5" data-slide-kind="text">
         <div class="slide__inner">
           <div class="slide__content">
           <p class="eyebrow">Địa Điểm</p>
@@ -233,8 +239,7 @@
         </div>
       </section>
 
-      <section class="slide slide--6 slide--event" data-slide="6" data-slide-bg="countdown" data-slide-kind="text">
-        <span class="slide__scrim" aria-hidden="true"></span>
+      <section class="slide slide--6 slide--event" data-slide="6" data-slide-kind="text">
         <div class="slide__inner">
           <div class="slide__content">
           <div class="event__info">
@@ -280,8 +285,7 @@
         </div>
       </section>
 
-      <section class="slide slide--7 slide--countdown" data-slide="7" data-slide-bg="countdown" data-slide-kind="media">
-        <span class="slide__scrim" aria-hidden="true"></span>
+      <section class="slide slide--7 slide--countdown" data-slide="7" data-slide-kind="media">
         <div class="slide__inner">
           <div class="slide__content">
           <div class="countdown-section__left">
@@ -302,8 +306,7 @@
         </div>
       </section>
 
-      <section class="slide slide--8 slide--album" data-slide="8" data-slide-bg="gallery-1" data-slide-kind="media">
-        <span class="slide__scrim" aria-hidden="true"></span>
+      <section class="slide slide--8 slide--album" data-slide="8" data-slide-kind="media">
         <div class="slide__inner">
           <div class="slide__content">
           <p class="album__title">Album</p>
@@ -318,8 +321,7 @@
         </div>
       </section>
 
-      <section class="slide slide--9 slide--album" data-slide="9" data-slide-bg="album-big" data-slide-kind="media">
-        <span class="slide__scrim" aria-hidden="true"></span>
+      <section class="slide slide--9 slide--album" data-slide="9" data-slide-kind="media">
         <div class="slide__inner">
           <div class="slide__content">
           <p class="album__tag album__tag--top">Every picture, a promise kept</p>
@@ -332,8 +334,7 @@
         </div>
       </section>
 
-      <section class="slide slide--10" data-slide="10" data-slide-bg="couple-main" data-slide-kind="text">
-        <span class="slide__scrim" aria-hidden="true"></span>
+      <section class="slide slide--10" data-slide="10" data-slide-kind="text">
         <div class="slide__inner">
           <div class="slide__content">
           <p class="eyebrow">Xác Nhận</p>
@@ -391,8 +392,7 @@
         </div>
       </section>
 
-      <section class="slide slide--11" data-slide="11" data-slide-bg="hero" data-slide-kind="text">
-        <span class="slide__scrim" aria-hidden="true"></span>
+      <section class="slide slide--11" data-slide="11" data-slide-kind="text">
         <div class="slide__inner">
           <div class="slide__content">
           <p class="eyebrow">Sổ Lưu Bút</p>
@@ -422,8 +422,7 @@
         </div>
       </section>
 
-      <section class="slide slide--12" data-slide="12" data-slide-bg="hero" data-slide-kind="text">
-        <span class="slide__scrim" aria-hidden="true"></span>
+      <section class="slide slide--12" data-slide="12" data-slide-kind="text">
         <div class="slide__inner">
           <div class="slide__content">
           <p class="eyebrow">Hộp Mừng Cưới</p>
@@ -446,8 +445,7 @@
         </div>
       </section>
 
-      <section class="slide slide--13" data-slide="13" data-slide-bg="countdown" data-slide-kind="text">
-        <span class="slide__scrim" aria-hidden="true"></span>
+      <section class="slide slide--13" data-slide="13" data-slide-kind="text">
         <div class="slide__inner">
           <div class="slide__content">
           <p class="eyebrow">Hỏi &amp; Đáp</p>
@@ -479,8 +477,7 @@
         </div>
       </section>
 
-      <section class="slide slide--14" data-slide="14" data-slide-bg="hero" data-slide-kind="text">
-        <span class="slide__scrim" aria-hidden="true"></span>
+      <section class="slide slide--14" data-slide="14" data-slide-kind="text">
         <div class="slide__inner">
           <div class="slide__content">
           <p class="eyebrow">Cần Hỗ Trợ?</p>
@@ -510,8 +507,7 @@
         </div>
       </section>
 
-      <section class="slide slide--15" data-slide="15" data-slide-bg="couple-main" data-slide-kind="text">
-        <span class="slide__scrim" aria-hidden="true"></span>
+      <section class="slide slide--15" data-slide="15" data-slide-kind="text">
         <div class="slide__inner">
           <div class="slide__content">
 <p class="eyebrow">Đố Vui</p>
@@ -558,8 +554,7 @@
         </div>
       </section>
 
-      <section class="slide slide--16 slide--thankyou" data-slide="16" data-slide-bg="thankyou" data-slide-kind="media">
-        <span class="slide__scrim" aria-hidden="true"></span>
+      <section class="slide slide--16 slide--thankyou" data-slide="16" data-slide-kind="media">
         <div class="slide__inner">
           <div class="slide__content">
           <div class="thankyou__photo"></div>

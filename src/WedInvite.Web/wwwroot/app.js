@@ -13,8 +13,65 @@ document.addEventListener("DOMContentLoaded", () => {
   bindRunawayNo();
   bindWishToastClose();
   buildCalendar();
+  aurora.init();
   deck.init();
 });
+
+
+// ===== Aurora — the fixed colour field behind the deck =====
+// The background is one layer now, not one per slide. Every time the deck moves
+// the blobs are thrown somewhere else, so scrolling shifts the colour of the
+// page instead of cutting from one picture to the next. CSS gives each blob a
+// long transform transition and centres it on the layer's origin, so all this
+// has to do is name a point per blob in viewport pixels.
+const aurora = {
+  blobs: [],
+  reduceMotion: false,
+
+  init() {
+    const el = document.getElementById("aurora");
+    if (!el) return;
+    this.blobs = Array.from(el.querySelectorAll(".aurora__blob"));
+    this.reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.scatter();
+  },
+
+  /// Called on every slide change. Held back under reduced motion: the field is
+  /// placed once at load and then left alone.
+  drift() {
+    if (this.reduceMotion) return;
+    this.scatter();
+  },
+
+  /// Re-place every blob, keeping each one as far from the ones already placed
+  /// as a handful of tries can manage — left purely to chance they clump into
+  /// a single patch and the wash stops covering the screen.
+  scatter() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const roomy = Math.min(w, h) * 0.55;
+    const placed = [];
+
+    this.blobs.forEach((blob) => {
+      let best = null;
+      for (let i = 0; i < 8; i++) {
+        // Past the edges as well: a blob half off screen reads as a wash
+        // coming in from outside rather than a circle sitting in the corner.
+        const spot = {
+          x: (Math.random() * 1.3 - 0.15) * w,
+          y: (Math.random() * 1.3 - 0.15) * h,
+        };
+        spot.gap = placed.length
+          ? Math.min(...placed.map((p) => Math.hypot(spot.x - p.x, spot.y - p.y)))
+          : Infinity;
+        if (!best || spot.gap > best.gap) best = spot;
+        if (best.gap > roomy) break;
+      }
+      placed.push(best);
+      blob.style.transform = `translate(${Math.round(best.x)}px, ${Math.round(best.y)}px)`;
+    });
+  },
+};
 
 
 // ===== Deck =====
@@ -218,6 +275,7 @@ const deck = {
 
     this.startIntro();
     this.updateHint();
+    aurora.drift();
   },
 
   updateHint() {

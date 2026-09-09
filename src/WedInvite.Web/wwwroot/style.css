@@ -45,7 +45,8 @@ img { max-width: 100%; display: block; }
 /* =========================================================
    Reusable tokens: section, eyebrow, title, script line, rule
    ========================================================= */
-.content { padding-bottom: 3rem; }
+/* `.content` wraps only fixed layers now (aurora, deck, HUD), so it has no box
+   of its own to pad or paint. */
 .section {
   max-width: 460px;
   margin: 0 auto;
@@ -1133,22 +1134,12 @@ img { max-width: 100%; display: block; }
 @media (min-width: 1024px) {
   body { padding: 3rem 0; }
 
-  /* Invitation as a centred paper card floating on the parchment surface */
-  .content {
-    max-width: 840px;
-    margin: 0 auto;
-    background: #fff;
-    box-shadow:
-      0 0 0 1px rgba(180,150,110,0.14),
-      0 6px 32px rgba(31,58,46,0.09),
-      0 24px 80px rgba(31,58,46,0.05);
-  }
-  .content::before {
-    content: "";
-    display: block;
-    height: 3px;
-    background: linear-gradient(90deg, transparent, var(--green) 20%, var(--sage) 50%, var(--green) 80%, transparent);
-  }
+  /* `.content` used to be the invitation itself: a centred 840px paper card
+     with a white ground, a shadow and a gradient hairline across its top. In
+     the deck it holds nothing but fixed layers, so the card had no content to
+     wrap — it rendered as a bare white bar with a gradient edge stranded at the
+     top of the desktop viewport. Nothing replaces it: the aurora is the ground
+     now. */
 
   .section, .lethanhhon, .event, .countdown-section, .album {
     max-width: none;
@@ -1498,42 +1489,10 @@ body { font-size: 1.68rem; }
   isolation: isolate;
 }
 
-/* Gradient wash over a faint photo — keeps the paper/forest/sage tone
-   while giving every slide its own depth. */
-.slide::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background-image: var(--slide-image, none);
-  background-size: cover;
-  background-position: center;
-  opacity: 0.16;
-}
-
-.slide::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.9) 0%, rgba(253, 248, 242, 0.55) 45%, rgba(253, 248, 242, 0) 100%),
-    linear-gradient(170deg, #fdf8f2 0%, #f7f2e9 42%, var(--sage-soft) 100%);
-}
-
-.slide[data-slide-bg="hero"]        { --slide-image: url("assets/hero.jpg"); }
-.slide[data-slide-bg="couple-main"] { --slide-image: url("assets/couple-main.jpg"); }
-.slide[data-slide-bg="countdown"]   { --slide-image: url("assets/countdown.jpg"); }
-.slide[data-slide-bg="gallery-1"]   { --slide-image: url("assets/gallery-1.jpg"); }
-.slide[data-slide-bg="album-big"]   { --slide-image: url("assets/album-big.jpg"); }
-.slide[data-slide-bg="thankyou"]    { --slide-image: url("assets/thankyou.jpg"); }
-
-/* Alternate the wash direction so consecutive slides do not look identical. */
-.slide:nth-child(even)::after {
-  background:
-    radial-gradient(110% 80% at 50% 100%, rgba(255, 255, 255, 0.88) 0%, rgba(253, 248, 242, 0.5) 45%, rgba(253, 248, 242, 0) 100%),
-    linear-gradient(10deg, #fdf8f2 0%, #f6f1e7 45%, var(--sage-soft) 100%);
-}
+/* Slides paint no background of their own any more: each used to carry a faint
+   photo under a cream-to-sage wash, which made the background jump on every
+   move. The fixed `.aurora` field behind the deck is the background now, so a
+   slide must stay transparent for it to show through. */
 
 .slide__inner {
   height: 100%;
@@ -1561,22 +1520,12 @@ body { font-size: 1.68rem; }
   max-width: 460px;
 }
 
-/* A fixed HUD sits over the bottom of every slide; fade content into it so a
-   scrolling slide does not collide with the counter. */
-.slide::after {
-  pointer-events: none;
-}
-
-.slide__scrim {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 6.5rem;
-  z-index: 5;
-  pointer-events: none;
-  background: linear-gradient(to top, var(--sage-soft) 8%, rgba(244, 238, 229, 0.75) 45%, rgba(244, 238, 229, 0) 100%);
-}
+/* The per-slide mist under the HUD is gone. It used to disappear into the
+   slide's own cream-to-sage background; over the transparent slide it became a
+   6.5rem light band, and because every slide carried one, the band showed at
+   the seam on every move. The counter pill and the hint carry their own
+   background, and `.slide__inner` already keeps 6.6rem of padding clear of the
+   HUD, so nothing needed it. */
 
 .slide__inner::-webkit-scrollbar { display: none; }
 
@@ -2366,4 +2315,79 @@ body { font-size: 1.68rem; }
   font-size: 0.46em;
   line-height: 1;
   color: var(--heart);
+}
+
+/* =========================================================
+   AURORA — the fixed background field
+   One layer behind the whole deck instead of a background per slide. Five big
+   soft blobs sit on the body's cream paper texture; app.js throws them to new
+   spots every time the deck moves, so scrolling shifts the colour of the page
+   rather than swapping one picture for another.
+   Each blob is offset by half its own size, which puts its centre on the
+   layer's origin — so the JS only ever has to translate to the point it wants
+   the centre to land on, in plain viewport pixels.
+   ========================================================= */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: 0;           /* .deck is z-index 1, the gate is 100 */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Faint cream veil. It used to be strong enough to wash the pale blobs toward
+   white, which is what made one of them read as a white lump instead of a
+   tint; the blobs are tinted and low-alpha now, so the veil only has to take
+   the edge off. */
+.aurora::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(253, 248, 242, 0.26);
+}
+
+/* Every ramp runs to transparent at 100%, not at 65-70%. Stopping short leaves
+   the steepest part of the alpha ramp inside the box, and that reads as a
+   drawn ring around the blob — the "gradient border" look. Running the ramp to
+   the full radius means there is no edge to see. */
+.aurora__blob {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 68vmax;
+  height: 68vmax;
+  margin: -34vmax 0 0 -34vmax;
+  border-radius: 50%;
+  filter: blur(48px);
+  will-change: transform;
+  transition: transform 2.4s cubic-bezier(0.25, 0.8, 0.3, 1);
+}
+
+.aurora__blob:nth-child(1) {
+  background: radial-gradient(circle, rgba(168, 190, 148, 0.5) 0%, rgba(168, 190, 148, 0) 100%);
+}
+
+.aurora__blob:nth-child(2) {
+  width: 80vmax; height: 80vmax; margin: -40vmax 0 0 -40vmax;
+  background: radial-gradient(circle, rgba(195, 211, 176, 0.44) 0%, rgba(195, 211, 176, 0) 100%);
+}
+
+.aurora__blob:nth-child(3) {
+  width: 58vmax; height: 58vmax; margin: -29vmax 0 0 -29vmax;
+  background: radial-gradient(circle, rgba(52, 80, 63, 0.26) 0%, rgba(52, 80, 63, 0) 100%);
+}
+
+.aurora__blob:nth-child(4) {
+  width: 52vmax; height: 52vmax; margin: -26vmax 0 0 -26vmax;
+  background: radial-gradient(circle, rgba(192, 135, 88, 0.18) 0%, rgba(192, 135, 88, 0) 100%);
+}
+
+.aurora__blob:nth-child(5) {
+  width: 72vmax; height: 72vmax; margin: -36vmax 0 0 -36vmax;
+  background: radial-gradient(circle, rgba(31, 58, 46, 0.16) 0%, rgba(31, 58, 46, 0) 100%);
+}
+
+/* Placed once and left alone — see aurora.init(). */
+@media (prefers-reduced-motion: reduce) {
+  .aurora__blob { transition: none; }
 }
