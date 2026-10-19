@@ -4,7 +4,6 @@
 # lives in the Jenkins volume and is created once, by hand:
 #
 #   /var/jenkins_home/wedinvite.env
-#       Admin__Key=...
 #       ConnectionStrings__Wedding=Server=mssql,1433;Database=Wedding;...
 #
 # MSSQL runs as a container on the external ductoan19_network, so the app joins

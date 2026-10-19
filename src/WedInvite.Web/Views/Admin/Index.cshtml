@@ -2,8 +2,7 @@
 @using WedInvite.Web.Infrastructure
 @{
     ViewData["Title"] = "Wedding — quản trị";
-    var key = Context.Request.Query["key"].ToString();
-    string Csv(string action) => Url.Action(action, "Admin", new { key })!;
+    string Csv(string action) => Url.Action(action, "Admin")!;
 }
 
 @section Head {
@@ -49,7 +48,7 @@
     }
 
     <div class="actions">
-        <a class="btn" asp-controller="Guests" asp-action="Index" asp-route-key="@key">Quản lý khách mời</a>
+        <a class="btn" asp-controller="Guests" asp-action="Index">Quản lý khách mời</a>
         <a class="btn btn--ghost" href="@Csv("GuestsCsv")">guests.csv</a>
         <a class="btn btn--ghost" href="@Csv("RsvpCsv")">rsvp.csv</a>
         <a class="btn btn--ghost" href="@Csv("WishesCsv")">wishes.csv</a>

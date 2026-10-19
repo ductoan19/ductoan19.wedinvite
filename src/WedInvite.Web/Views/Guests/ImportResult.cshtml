@@ -1,7 +1,6 @@
 @model GuestImportResult
 @{
     ViewData["Title"] = "Kết quả nhập khách mời";
-    var key = Context.Request.Query["key"].ToString();
 }
 
 @section Head {
@@ -11,7 +10,7 @@
 
 <div class="wrap">
     <h1>Kết quả nhập file</h1>
-    <p class="crumbs"><a asp-action="Index" asp-route-key="@key">← Danh sách khách mời</a></p>
+    <p class="crumbs"><a asp-action="Index">← Danh sách khách mời</a></p>
 
     @if (Model.FatalError is not null)
     {
@@ -69,6 +68,6 @@
     }
 
     <div class="actions" style="margin-top:1.5rem">
-        <a class="btn" asp-action="Index" asp-route-key="@key">Về danh sách khách mời</a>
+        <a class="btn" asp-action="Index">Về danh sách khách mời</a>
     </div>
 </div>

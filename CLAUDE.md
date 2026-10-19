@@ -52,7 +52,9 @@ dotnet run --project src/WedInvite.Web -- add-guest "Hùng Phan" \
     --salutation Anh --slug anh-hung --venue Bride --at 2026-11-21T16:00 --seats 2
 ```
 
-Guests are normally managed through the CRUD UI at `/wedding/guests?key=<ADMIN_KEY>`, which
+Guests are normally managed through the CRUD UI at `/wedding/guests`. The admin key
+(`tn2026`, hard-coded in `AdminKeyFilter`) is asked once per device via a browser prompt
+and kept in the `wedding_admin` cookie. The UI
 also offers a **pre-formatted Excel template** (`Tải template Excel`) and **CSV import**.
 The template's `Guests` sheet has dropdowns for `salutation`, `venue` and `invited_at`,
 sourced from a `Lookup` sheet built from `WeddingOptions` — that is why `invited_at` values

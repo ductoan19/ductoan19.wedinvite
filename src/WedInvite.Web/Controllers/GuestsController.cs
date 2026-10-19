@@ -40,7 +40,7 @@ public sealed class GuestsController(
 
         TempData["Saved"] = $"Đã thêm {guest!.FullAddress} — mã mời {guest.Slug}";
 
-        return RedirectToAction(nameof(Index), new { key = CurrentKey });
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpGet]
@@ -74,7 +74,7 @@ public sealed class GuestsController(
 
         TempData["Saved"] = $"Đã lưu thay đổi cho {form.DisplayName}";
 
-        return RedirectToAction(nameof(Index), new { key = CurrentKey });
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
@@ -85,7 +85,7 @@ public sealed class GuestsController(
             ? "Đã xoá khách mời."
             : "Không tìm thấy khách mời.";
 
-        return RedirectToAction(nameof(Index), new { key = CurrentKey });
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpGet]
@@ -106,7 +106,7 @@ public sealed class GuestsController(
         if (file is null || file.Length == 0)
         {
             TempData["Saved"] = "Bạn chưa chọn file CSV.";
-            return RedirectToAction(nameof(Index), new { key = CurrentKey });
+            return RedirectToAction(nameof(Index));
         }
 
         using var buffer = new MemoryStream();
@@ -114,6 +114,4 @@ public sealed class GuestsController(
 
         return View("ImportResult", await import.ImportAsync(buffer.ToArray(), ct));
     }
-
-    private string CurrentKey => Request.Query["key"].ToString();
 }

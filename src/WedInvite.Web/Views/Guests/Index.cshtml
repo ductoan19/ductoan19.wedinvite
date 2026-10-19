@@ -2,7 +2,6 @@
 @using WedInvite.Web.Infrastructure
 @{
     ViewData["Title"] = "Khách mời";
-    var key = Context.Request.Query["key"].ToString();
     var root = $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.PathBase}";
 }
 
@@ -13,7 +12,7 @@
 
 <div class="wrap">
     <h1>Khách mời (@Model.Count)</h1>
-    <p class="crumbs"><a asp-controller="Admin" asp-action="Index" asp-route-key="@key">← Tổng quan</a></p>
+    <p class="crumbs"><a asp-controller="Admin" asp-action="Index">← Tổng quan</a></p>
 
     @if (TempData["Saved"] is string saved)
     {
@@ -21,13 +20,13 @@
     }
 
     <div class="actions">
-        <a class="btn" asp-action="Create" asp-route-key="@key">+ Thêm khách mời</a>
-        <a class="btn btn--ghost" asp-action="Template" asp-route-key="@key">Tải template Excel</a>
-        <a class="btn btn--ghost" asp-controller="Admin" asp-action="GuestsCsv" asp-route-key="@key">Tải guests.csv</a>
+        <a class="btn" asp-action="Create">+ Thêm khách mời</a>
+        <a class="btn btn--ghost" asp-action="Template">Tải template Excel</a>
+        <a class="btn btn--ghost" asp-controller="Admin" asp-action="GuestsCsv">Tải guests.csv</a>
     </div>
 
     <form class="upload" method="post" enctype="multipart/form-data"
-          asp-action="Import" asp-route-key="@key">
+          asp-action="Import">
         @Html.AntiForgeryToken()
         <label class="upload__label" for="csv-file">Nhập từ CSV</label>
         <input id="csv-file" type="file" name="file" accept=".csv,text/csv" required />
@@ -96,8 +95,8 @@
                     <td><button type="button" class="btn btn--ghost btn--sm" data-copy="@link">Sao chép</button></td>
                     <td>
                         <div class="row-actions">
-                            <a class="btn btn--ghost btn--sm" asp-action="Edit" asp-route-id="@guest.Id" asp-route-key="@key">Sửa</a>
-                            <form method="post" asp-action="Delete" asp-route-id="@guest.Id" asp-route-key="@key"
+                            <a class="btn btn--ghost btn--sm" asp-action="Edit" asp-route-id="@guest.Id">Sửa</a>
+                            <form method="post" asp-action="Delete" asp-route-id="@guest.Id"
                                   data-confirm="Xoá @guest.FullAddress?">
                                 @Html.AntiForgeryToken()
                                 <button type="submit" class="btn btn--danger btn--sm">Xoá</button>

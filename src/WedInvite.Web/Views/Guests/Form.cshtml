@@ -4,7 +4,6 @@
 @{
     var wedding = WeddingConfig.Value;
     ViewData["Title"] = Model.IsNew ? "Thêm khách mời" : $"Sửa {Model.DisplayName}";
-    var key = Context.Request.Query["key"].ToString();
     var action = Model.IsNew ? "Create" : "Edit";
     var root = $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.PathBase}";
 
@@ -23,9 +22,9 @@
 
 <div class="wrap">
     <h1>@(Model.IsNew ? "Thêm khách mời" : "Sửa khách mời")</h1>
-    <p class="crumbs"><a asp-action="Index" asp-route-key="@key">← Danh sách khách mời</a></p>
+    <p class="crumbs"><a asp-action="Index">← Danh sách khách mời</a></p>
 
-    <form method="post" asp-action="@action" asp-route-key="@key" class="form-card">
+    <form method="post" asp-action="@action" class="form-card">
         @Html.AntiForgeryToken()
         <input type="hidden" asp-for="Id" />
 
@@ -127,7 +126,7 @@
 
         <div class="form-actions">
             <button type="submit" class="btn">@(Model.IsNew ? "Thêm khách mời" : "Lưu thay đổi")</button>
-            <a class="btn btn--ghost" asp-action="Index" asp-route-key="@key">Huỷ</a>
+            <a class="btn btn--ghost" asp-action="Index">Huỷ</a>
         </div>
     </form>
 </div>

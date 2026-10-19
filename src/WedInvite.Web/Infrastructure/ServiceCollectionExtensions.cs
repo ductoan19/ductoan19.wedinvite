@@ -21,9 +21,6 @@ public static class ServiceCollectionExtensions
         services.Configure<WeddingOptions>(
             configuration.GetSection(WeddingOptions.SectionName));
 
-        services.Configure<AdminOptions>(
-            configuration.GetSection(AdminOptions.SectionName));
-
         return services;
     }
 

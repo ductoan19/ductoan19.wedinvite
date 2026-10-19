@@ -17,9 +17,8 @@ WorkingDirectory=/var/www/wedding
 
 Environment=DOTNET_ENVIRONMENT=Production
 Environment=ASPNETCORE_URLS=http://127.0.0.1:8080
-# __ maps to a config-section colon: ConnectionStrings:Wedding, Admin:Key
+# __ maps to a config-section colon: ConnectionStrings:Wedding
 Environment="ConnectionStrings__Wedding=Server=127.0.0.1,1433;Database=Wedding;User Id=wedding_app;Password=CHANGE-ME;TrustServerCertificate=True;Encrypt=True"
-Environment="Admin__Key=CHANGE-ME-TO-A-LONG-RANDOM-STRING"
 
 ExecStart=/var/www/wedding/WedInvite.Web
 Restart=always
