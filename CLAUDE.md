@@ -131,7 +131,7 @@ the project is MVC and not Blazor, whose diffing would fight every one of those.
 
 - **All visitor-facing copy is Vietnamese**, diacritics included — validation messages on the
   form models too. Log messages and CSV headers stay English.
-- **Asset URLs in `style.css` are relative** (`url("assets/hero.jpg")`, no leading slash) so
+- **Asset URLs in `style.css` are relative** (`url("assets/hero.webp")`, no leading slash) so
   they resolve under the `/wedding` path base. Do not "fix" them back to absolute.
   In views, use `~/` paths so `Url.Content` applies the path base.
 - **CSV import validates a whole row before touching the DbContext.** Mutating the entity

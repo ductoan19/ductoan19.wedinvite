@@ -259,7 +259,7 @@ img { max-width: 100%; display: block; }
   position: absolute;
   inset: 0;
   background: var(--paper-warm) center/cover no-repeat;
-  background-image: url("assets/hero.jpg");
+  background-image: url("assets/hero.webp");
   opacity: 0;
   transform: scale(0.95);
   transition: opacity 0.5s ease 0.4s, transform 0.7s ease 0.4s;
@@ -342,7 +342,7 @@ img { max-width: 100%; display: block; }
   width: 100%;
   aspect-ratio: 3/4;
   background: var(--paper-warm) center/cover no-repeat;
-  background-image: url("assets/hero.jpg");
+  background-image: url("assets/hero.webp");
   display: block;
 }
 .reveal__seal {
@@ -457,7 +457,7 @@ img { max-width: 100%; display: block; }
   background: var(--paper-warm) center/cover no-repeat;
   border: 8px solid var(--paper);
   box-shadow: var(--shadow);
-  background-image: url("assets/couple-main.jpg"), url("assets/hero.jpg");
+  background-image: url("assets/couple-main.webp"), url("assets/hero.webp");
 }
 .names__invite {
   font-family: var(--font-serif);
@@ -480,8 +480,8 @@ img { max-width: 100%; display: block; }
   border: 6px solid var(--paper);
   box-shadow: var(--shadow-soft);
 }
-.names__pair > div:nth-child(1) { background-image: url("assets/groom.jpg"); }
-.names__pair > div:nth-child(2) { background-image: url("assets/bride.jpg"); }
+.names__pair > div:nth-child(1) { background-image: url("assets/groom.webp"); }
+.names__pair > div:nth-child(2) { background-image: url("assets/bride.webp"); }
 
 /* =========================================================
    SECTION 4 — Event card with mini-calendar
@@ -722,7 +722,7 @@ img { max-width: 100%; display: block; }
   max-width: 360px;
   aspect-ratio: 4/3;
   background: var(--paper-warm) center/cover no-repeat;
-  background-image: url("assets/countdown.jpg"), url("assets/hero.jpg");
+  background-image: url("assets/countdown.webp"), url("assets/hero.webp");
   box-shadow: var(--shadow);
 }
 
@@ -765,7 +765,7 @@ img { max-width: 100%; display: block; }
   aspect-ratio: 16/10;
   background: var(--paper-warm) center/cover no-repeat;
   box-shadow: var(--shadow);
-  background-image: url("assets/album-big.jpg"), url("assets/hero.jpg");
+  background-image: url("assets/album-big.webp"), url("assets/hero.webp");
 }
 
 /* =========================================================
@@ -781,7 +781,7 @@ img { max-width: 100%; display: block; }
   width: 100%;
   aspect-ratio: 3/4;
   background: var(--paper-warm) center/cover no-repeat;
-  background-image: url("assets/thankyou.jpg"), url("assets/hero.jpg");
+  background-image: url("assets/thankyou.webp"), url("assets/hero.webp");
   position: relative;
 }
 .thankyou__photo::after {
