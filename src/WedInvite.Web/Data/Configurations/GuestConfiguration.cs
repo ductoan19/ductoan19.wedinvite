@@ -9,9 +9,11 @@ public sealed class GuestConfiguration : IEntityTypeConfiguration<Guest>
     public void Configure(EntityTypeBuilder<Guest> builder)
     {
         builder.HasIndex(g => g.Slug).IsUnique();
+        builder.HasIndex(g => g.Slug2).IsUnique();
         builder.HasIndex(g => new { g.InvitedVenue, g.InvitedAt });
 
         builder.Property(g => g.Slug).HasMaxLength(32).IsUnicode(false);
+        builder.Property(g => g.Slug2).HasMaxLength(32).IsUnicode(false);
         builder.Property(g => g.DisplayName).HasMaxLength(120);
         builder.Property(g => g.Salutation).HasMaxLength(40);
         builder.Property(g => g.DisplayName2).HasMaxLength(120);

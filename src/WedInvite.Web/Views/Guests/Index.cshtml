@@ -106,7 +106,12 @@
                             <span class="pill @cls">@label</span>
                         }
                     </td>
-                    <td><button type="button" class="btn btn--ghost btn--sm" data-copy="@link">Sao chép</button></td>
+                    <td>
+                        <div class="row-actions">
+                            <button type="button" class="btn btn--ghost btn--sm" data-copy="@link">Sao chép</button>
+                            <button type="button" class="btn btn--ghost btn--sm" data-copy="@($"{root}/invitation/{guest.Slug2}")">Sao chép 2</button>
+                        </div>
+                    </td>
                     <td>
                         <div class="row-actions">
                             <a class="btn btn--ghost btn--sm" asp-action="Edit" asp-route-id="@guest.Id">Sửa</a>

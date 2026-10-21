@@ -60,6 +60,10 @@ public sealed class GuestImportService(
         var bySlug = await db.Guests.ToDictionaryAsync(g => g.Slug, StringComparer.Ordinal, ct);
         var seen = new HashSet<string>(StringComparer.Ordinal);
 
+        // Slug and Slug2 share one URL space, so a new code must avoid both.
+        var taken = new HashSet<string>(
+            bySlug.Keys.Concat(bySlug.Values.Select(static g => g.Slug2)), StringComparer.Ordinal);
+
         for (var i = 1; i < rows.Count; i++)
         {
             var row = new GuestImportRow
@@ -71,7 +75,7 @@ public sealed class GuestImportService(
 
             try
             {
-                ApplyRow(rows[i], columns, row, bySlug, seen);
+                ApplyRow(rows[i], columns, row, bySlug, seen, taken);
             }
             catch (Exception ex) when (ex is FormatException or InvalidOperationException)
             {
@@ -93,7 +97,8 @@ public sealed class GuestImportService(
         Dictionary<string, int> columns,
         GuestImportRow row,
         Dictionary<string, Guest> bySlug,
-        HashSet<string> seen)
+        HashSet<string> seen,
+        HashSet<string> taken)
     {
         // Everything is parsed and validated before the DbContext is touched.
         // Adding the entity first meant a row that failed a later check was still
@@ -116,6 +121,11 @@ public sealed class GuestImportService(
             throw new InvalidOperationException($"Mã mời “{slug}” bị trùng trong file.");
         }
 
+        if (slug.Length > 0 && !bySlug.ContainsKey(slug) && taken.Contains(slug))
+        {
+            throw new InvalidOperationException($"Mã mời “{slug}” đã được dùng làm link phụ của khách khác.");
+        }
+
         var salutation = Nullable(Value(cells, columns, "salutation"));
         var name2 = Nullable(Value(cells, columns, "name2"));
         var message = Nullable(Value(cells, columns, "message"));
@@ -132,9 +142,15 @@ public sealed class GuestImportService(
         }
         else
         {
+            if (slug.Length > 0)
+            {
+                taken.Add(slug);
+            }
+
             guest = new Guest
             {
-                Slug = slug.Length > 0 ? slug : NewSlug(bySlug),
+                Slug = slug.Length > 0 ? slug : NewSlug(taken),
+                Slug2 = NewSlug(taken),
                 CreatedAt = clock.GetUtcNow(),
             };
             db.Guests.Add(guest);
@@ -154,12 +170,13 @@ public sealed class GuestImportService(
         guest.InvitedSeats = seats;
     }
 
-    private static string NewSlug(Dictionary<string, Guest> bySlug)
+    /// <summary>Reserves the code in <paramref name="taken"/> as it returns it.</summary>
+    private static string NewSlug(HashSet<string> taken)
     {
         for (var attempt = 0; attempt < 8; attempt++)
         {
             var slug = SlugGenerator.Create();
-            if (!bySlug.ContainsKey(slug))
+            if (taken.Add(slug))
             {
                 return slug;
             }

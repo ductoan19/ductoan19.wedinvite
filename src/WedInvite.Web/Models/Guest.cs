@@ -10,6 +10,12 @@ public sealed class Guest
     [MaxLength(32)]
     public string Slug { get; set; } = string.Empty;
 
+    /// <summary>A second link to the same invitation. Generated on create, never
+    /// edited, and left out of the template and CSV.</summary>
+    [Required]
+    [MaxLength(32)]
+    public string Slug2 { get; set; } = string.Empty;
+
     [Required]
     [MaxLength(120)]
     public string DisplayName { get; set; } = string.Empty;

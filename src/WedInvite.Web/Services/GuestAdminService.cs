@@ -26,7 +26,12 @@ public sealed class GuestAdminService(WeddingDbContext db, TimeProvider clock) :
             return (GuestSaveResult.SlugTaken, null);
         }
 
-        var guest = new Guest { Slug = slug, CreatedAt = clock.GetUtcNow() };
+        var guest = new Guest
+        {
+            Slug = slug,
+            Slug2 = await GenerateSlugAsync(ct),
+            CreatedAt = clock.GetUtcNow(),
+        };
         Apply(form, guest);
 
         db.Guests.Add(guest);
@@ -108,8 +113,9 @@ public sealed class GuestAdminService(WeddingDbContext db, TimeProvider clock) :
     private static string? Normalise(string? slug) =>
         string.IsNullOrWhiteSpace(slug) ? null : slug.Trim().ToLowerInvariant();
 
+    // Both columns share one URL space: either one opens the invitation.
     private Task<bool> SlugTakenAsync(string slug, int? excludingId, CancellationToken ct) =>
-        db.Guests.AnyAsync(g => g.Slug == slug && g.Id != excludingId, ct);
+        db.Guests.AnyAsync(g => (g.Slug == slug || g.Slug2 == slug) && g.Id != excludingId, ct);
 
     private async Task<string> GenerateSlugAsync(CancellationToken ct)
     {

@@ -55,6 +55,7 @@ public static class MaintenanceCommands
         var guest = new Guest
         {
             Slug = SlugGenerator.Create(),
+            Slug2 = SlugGenerator.Create(),
             DisplayName = args[1],
         };
 

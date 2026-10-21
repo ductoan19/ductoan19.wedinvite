@@ -99,9 +99,18 @@ namespace WedInvite.Web.Data.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(32)");
 
+                    b.Property<string>("Slug2")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.HasIndex("Slug2")
                         .IsUnique();
 
                     b.HasIndex("InvitedVenue", "InvitedAt");

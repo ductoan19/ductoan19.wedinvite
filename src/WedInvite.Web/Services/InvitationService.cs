@@ -89,6 +89,6 @@ public sealed class InvitationService(
             query = query.AsNoTracking();
         }
 
-        return await query.FirstOrDefaultAsync(g => g.Slug == slug, ct);
+        return await query.FirstOrDefaultAsync(g => g.Slug == slug || g.Slug2 == slug, ct);
     }
 }
