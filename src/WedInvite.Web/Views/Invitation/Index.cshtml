@@ -241,13 +241,13 @@
       <div class="section-block__inner">
         <div class="section-block__col">
         <div class="event__info">
-          <p class="event__title">LỄ THÀNH HÔN</p>
-          <p class="event__time">Vào Lúc @VietnameseDate.Time(w.CeremonyAt)</p>
+          <p class="event__title">@(Model.ShowVuQuy ? "LỄ VU QUY" : "LỄ THÀNH HÔN")</p>
+          <p class="event__time">Vào Lúc @VietnameseDate.Time(Model.EventAt)</p>
 
           <div class="event__date-block">
-            <span class="event__day-label">@VietnameseDate.DayOfWeek(w.CeremonyAt)</span>
-            <span class="event__day-num">@VietnameseDate.Local(w.CeremonyAt).Day</span>
-            <span class="event__month">@VietnameseDate.Local(w.CeremonyAt).Month - @VietnameseDate.Local(w.CeremonyAt).Year</span>
+            <span class="event__day-label">@VietnameseDate.DayOfWeek(Model.EventAt)</span>
+            <span class="event__day-num">@VietnameseDate.Local(Model.EventAt).Day</span>
+            <span class="event__month">@VietnameseDate.Local(Model.EventAt).Month - @VietnameseDate.Local(Model.EventAt).Year</span>
           </div>
           @if (!string.IsNullOrWhiteSpace(w.LunarDate))
           {
@@ -256,18 +256,18 @@
 
           <div class="event__venues">
             <div class="event__venue-item">
-              <p class="event__venue-side">Tại @Model.CeremonyVenue.SideLabel</p>
-              <p class="event__addr">@Model.CeremonyVenue.Address</p>
-              <a class="event__map" href="@Model.CeremonyVenue.MapUrl" target="_blank" rel="noopener">Xem chỉ đường</a>
+              <p class="event__venue-side">Tại @Model.EventVenue.SideLabel</p>
+              <p class="event__addr">@Model.EventVenue.Address</p>
+              <a class="event__map" href="@Model.EventVenue.MapUrl" target="_blank" rel="noopener">Xem chỉ đường</a>
             </div>
           </div>
         </div>
 
         <div class="calendar" id="calendar"
-             data-year="@VietnameseDate.Local(w.CeremonyAt).Year"
-             data-month="@VietnameseDate.Local(w.CeremonyAt).Month"
-             data-target-day="@VietnameseDate.Local(w.CeremonyAt).Day">
-          <p class="calendar__head">Tháng @VietnameseDate.Local(w.CeremonyAt).Month / @VietnameseDate.Local(w.CeremonyAt).Year</p>
+             data-year="@VietnameseDate.Local(Model.EventAt).Year"
+             data-month="@VietnameseDate.Local(Model.EventAt).Month"
+             data-target-day="@VietnameseDate.Local(Model.EventAt).Day">
+          <p class="calendar__head">Tháng @VietnameseDate.Local(Model.EventAt).Month / @VietnameseDate.Local(Model.EventAt).Year</p>
           <div class="calendar__grid">
             <span class="calendar__dow">T2</span>
             <span class="calendar__dow">T3</span>

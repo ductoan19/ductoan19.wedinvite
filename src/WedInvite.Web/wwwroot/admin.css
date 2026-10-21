@@ -139,9 +139,8 @@ code { font-size: .8rem; background: var(--a-soft); padding: .1rem .35rem; borde
 
 .searchbar { display: flex; align-items: center; gap: .7rem; margin-bottom: .9rem; }
 
-.searchbar input {
-  flex: 1 1 auto;
-  max-width: 340px;
+.searchbar input,
+.searchbar select {
   font: inherit;
   font-size: .9rem;
   padding: .5rem .7rem;
@@ -149,6 +148,8 @@ code { font-size: .8rem; background: var(--a-soft); padding: .1rem .35rem; borde
   border-radius: 7px;
   background: #fff;
 }
+
+.searchbar input { flex: 1 1 auto; max-width: 340px; }
 
 .searchbar__count { font-size: .8rem; color: var(--a-ink-soft); }
 

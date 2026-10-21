@@ -40,6 +40,11 @@
     <div class="searchbar">
         <input id="guest-search" type="search" placeholder="Tìm theo tên, cách gọi hoặc mã mời…"
                autocomplete="off" aria-label="Tìm khách mời" />
+        <select id="guest-venue" aria-label="Lọc theo nơi mời">
+            <option value="">Tất cả nơi mời</option>
+            <option value="@VenueSide.Groom">Nhà Trai</option>
+            <option value="@VenueSide.Bride">Nhà Gái</option>
+        </select>
         <span id="guest-search-count" class="searchbar__count"></span>
     </div>
 
@@ -47,7 +52,7 @@
         <table>
             <thead>
                 <tr>
-                    <th>Khách</th><th>Mã mời</th><th>Nơi mời</th><th>Giờ mời</th><th>Chỗ</th>
+                    <th>Đã mời</th><th>Khách</th><th>Mã mời</th><th>Nơi mời</th><th>Giờ mời</th><th>Chỗ</th>
                     <th>Phản hồi</th><th>Link mời</th><th></th>
                 </tr>
             </thead>
@@ -55,7 +60,16 @@
             @foreach (var guest in Model)
             {
                 var link = $"{root}/invitation/{guest.Slug}";
-                <tr data-search="@($"{guest.FullAddress} {guest.DisplayName2} {guest.Slug}".ToLowerInvariant())">
+                <tr data-search="@($"{guest.FullAddress} {guest.DisplayName2} {guest.Slug}".ToLowerInvariant())"
+                    data-venue="@guest.InvitedVenue">
+                    <td>
+                        <form method="post" asp-action="SetInvited" asp-route-id="@guest.Id">
+                            @Html.AntiForgeryToken()
+                            <input type="checkbox" name="invited" value="true" checked="@guest.Invited"
+                                   aria-label="Đã mời @guest.FullAddress"
+                                   data-invited="Bỏ đánh dấu đã mời @guest.FullAddress?" />
+                        </form>
+                    </td>
                     <td>@guest.FullAddress</td>
                     <td><code>@guest.Slug</code></td>
                     <td>@(guest.InvitedVenue == VenueSide.Bride ? "Nhà Gái" : "Nhà Trai")</td>

@@ -60,6 +60,20 @@ public sealed class GuestAdminService(WeddingDbContext db, TimeProvider clock) :
         return GuestSaveResult.Saved;
     }
 
+    public async Task<bool> SetInvitedAsync(int id, bool invited, CancellationToken ct = default)
+    {
+        var guest = await db.Guests.FirstOrDefaultAsync(g => g.Id == id, ct);
+        if (guest is null)
+        {
+            return false;
+        }
+
+        guest.Invited = invited;
+        await db.SaveChangesAsync(ct);
+
+        return true;
+    }
+
     public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
     {
         var guest = await db.Guests.FirstOrDefaultAsync(g => g.Id == id, ct);

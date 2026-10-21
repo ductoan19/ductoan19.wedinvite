@@ -19,27 +19,60 @@ document.addEventListener("submit", (event) => {
   }
 });
 
+// "Đã mời" checkbox: saved in place, so the search filter and scroll survive.
+// Checking saves straight away; unchecking asks first.
+document.addEventListener("change", async (event) => {
+  const box = event.target.closest("input[data-invited]");
+  if (!box) return;
+
+  if (!box.checked && !window.confirm(box.dataset.invited)) {
+    box.checked = true;
+    return;
+  }
+
+  // An unchecked box is left out of FormData, so send the value explicitly.
+  const body = new FormData(box.form);
+  body.set("invited", box.checked ? "true" : "false");
+
+  box.disabled = true;
+  try {
+    const response = await fetch(box.form.action, { method: "POST", body });
+    if (!response.ok) throw new Error(response.statusText);
+  } catch {
+    box.checked = !box.checked;
+    window.alert("Không lưu được, bạn thử lại nhé.");
+  } finally {
+    box.disabled = false;
+  }
+});
+
 // Client-side guest filter: no paging, so the whole list is already in the DOM.
 (function () {
   const box = document.getElementById("guest-search");
   if (!box) return;
 
+  const venue = document.getElementById("guest-venue");
   const counter = document.getElementById("guest-search-count");
   const rows = Array.from(document.querySelectorAll("tr[data-search]"));
 
   function apply() {
     const needle = box.value.trim().toLowerCase();
+    const side = venue.value;
     let shown = 0;
 
     for (const row of rows) {
-      const match = needle === "" || row.dataset.search.includes(needle);
+      const match =
+        (needle === "" || row.dataset.search.includes(needle)) &&
+        (side === "" || row.dataset.venue === side);
       row.hidden = !match;
       if (match) shown++;
     }
 
-    counter.textContent = needle === "" ? "" : `${shown}/${rows.length} khách`;
+    counter.textContent =
+      needle === "" && side === "" ? "" : `${shown}/${rows.length} khách`;
   }
 
   box.addEventListener("input", apply);
+  venue.addEventListener("change", apply);
   apply();
 })();

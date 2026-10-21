@@ -11,5 +11,7 @@ public interface IGuestAdminService
 
     Task<GuestSaveResult> UpdateAsync(GuestForm form, CancellationToken ct = default);
 
+    Task<bool> SetInvitedAsync(int id, bool invited, CancellationToken ct = default);
+
     Task<bool> DeleteAsync(int id, CancellationToken ct = default);
 }

@@ -63,6 +63,9 @@ namespace WedInvite.Web.Data.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
 
+                    b.Property<bool>("Invited")
+                        .HasColumnType("bit");
+
                     b.Property<DateTimeOffset?>("InvitedAt")
                         .HasColumnType("datetimeoffset");
 

@@ -15,14 +15,19 @@ public sealed class WeddingOptions
     public string BridePhone { get; set; } = string.Empty;
 
     public DateTimeOffset CeremonyAt { get; set; } =
-        new(2026, 11, 22, 11, 0, 0, TimeSpan.FromHours(7));
+        new(2026, 11, 22, 10, 30, 0, TimeSpan.FromHours(7));
 
     public VenueSide CeremonyVenue { get; set; } = VenueSide.Groom;
+
+    /// <summary>Lễ Vu Quy, held at the bride's house; shown instead of the
+    /// ceremony to bride-side guests.</summary>
+    public DateTimeOffset VuQuyAt { get; set; } =
+        new(2026, 11, 22, 7, 30, 0, TimeSpan.FromHours(7));
 
     public string LunarDate { get; set; } = string.Empty;
 
     public DateTimeOffset RsvpBy { get; set; } =
-        new(2026, 11, 5, 23, 59, 0, TimeSpan.FromHours(7));
+        new(2026, 11, 10, 23, 59, 0, TimeSpan.FromHours(7));
 
     public ParentsOptions GroomParents { get; set; } = new();
 

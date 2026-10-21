@@ -77,6 +77,13 @@ public sealed class GuestsController(
         return RedirectToAction(nameof(Index));
     }
 
+    // Posted by fetch from the list's "Đã mời" checkbox, so no redirect: a reload
+    // would drop the search filter and scroll position.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetInvited(int id, bool invited, CancellationToken ct) =>
+        await guests.SetInvitedAsync(id, invited, ct) ? NoContent() : NotFound();
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)

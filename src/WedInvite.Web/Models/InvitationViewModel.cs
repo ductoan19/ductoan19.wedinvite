@@ -16,6 +16,14 @@ public sealed class InvitationViewModel
 
     public VenueOptions CeremonyVenue => Wedding.VenueFor(Wedding.CeremonyVenue);
 
+    /// <summary>Bride-side guests see the Lễ Vu Quy on the event slide; everyone
+    /// else, the general invitation included, sees the Lễ Thành Hôn.</summary>
+    public bool ShowVuQuy => Guest?.InvitedVenue == VenueSide.Bride;
+
+    public DateTimeOffset EventAt => ShowVuQuy ? Wedding.VuQuyAt : Wedding.CeremonyAt;
+
+    public VenueOptions EventVenue => ShowVuQuy ? Wedding.BrideVenue : CeremonyVenue;
+
     public bool ShowPersonalParty => Guest?.InvitedAt is not null;
 
     public DateTimeOffset? PartyAt => Guest?.InvitedAt;

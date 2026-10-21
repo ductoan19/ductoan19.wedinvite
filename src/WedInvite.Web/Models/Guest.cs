@@ -27,6 +27,8 @@ public sealed class Guest
     [Range(0, 20)]
     public int? InvitedSeats { get; set; }
 
+    public bool Invited { get; set; }
+
     [MaxLength(500)]
     public string? PersonalMessage { get; set; }
 
