@@ -51,7 +51,7 @@ public sealed class WeddingOptions
     // collection instead of replacing it, which would duplicate every slot.
     public IReadOnlyList<InviteSlotOptions> InviteSlots { get; set; } = [];
 
-    public string CoupleNames => $"{GroomName} & {BrideName}";
+    public string CoupleNames => "Toàn & Ngân";
 
     public VenueOptions VenueFor(VenueSide side) =>
         side == VenueSide.Bride ? BrideVenue : GroomVenue;
