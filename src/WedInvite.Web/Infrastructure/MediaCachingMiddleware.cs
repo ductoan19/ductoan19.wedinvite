@@ -4,7 +4,7 @@ public static class MediaCachingMiddleware
 {
     private const string CacheControl = "public, max-age=604800";
 
-    private static readonly string[] MediaPaths = ["/assets", "/images", "/musics"];
+    private static readonly string[] MediaPaths = ["/assets"];
 
     // MapStaticAssets serves everything with revalidation-only caching because the
     // tag helpers are not emitting fingerprinted URLs here. The photos and audio
