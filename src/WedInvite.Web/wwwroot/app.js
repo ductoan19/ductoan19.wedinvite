@@ -791,7 +791,7 @@ const wishToast = {
   wishes: [], order: [], index: 0,
   timer: null,
   paused: false, closed: false, started: false, gateOpen: false,
-  MAX: 3,          // desktop / tablet
+  MAX: 2,          // desktop / tablet
   MAX_MOBILE: 1,   // phones (<= 480px) show one at a time
   PUSH_EVERY: 3500,
 
