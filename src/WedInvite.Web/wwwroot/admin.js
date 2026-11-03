@@ -52,27 +52,33 @@ document.addEventListener("change", async (event) => {
   if (!box) return;
 
   const venue = document.getElementById("guest-venue");
+  const invited = document.getElementById("guest-invited");
   const counter = document.getElementById("guest-search-count");
   const rows = Array.from(document.querySelectorAll("tr[data-search]"));
 
   function apply() {
     const needle = box.value.trim().toLowerCase();
     const side = venue.value;
+    const state = invited.value;
     let shown = 0;
 
     for (const row of rows) {
+      // Read the checkbox itself, since it is toggled in place without a reload.
+      const isInvited = row.querySelector("input[data-invited]").checked;
       const match =
         (needle === "" || row.dataset.search.includes(needle)) &&
-        (side === "" || row.dataset.venue === side);
+        (side === "" || row.dataset.venue === side) &&
+        (state === "" || String(isInvited) === state);
       row.hidden = !match;
       if (match) shown++;
     }
 
     counter.textContent =
-      needle === "" && side === "" ? "" : `${shown}/${rows.length} khách`;
+      needle === "" && side === "" && state === "" ? "" : `${shown}/${rows.length} khách`;
   }
 
   box.addEventListener("input", apply);
   venue.addEventListener("change", apply);
+  invited.addEventListener("change", apply);
   apply();
 })();
