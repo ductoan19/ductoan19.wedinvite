@@ -56,7 +56,27 @@ document.addEventListener("change", async (event) => {
   const counter = document.getElementById("guest-search-count");
   const rows = Array.from(document.querySelectorAll("tr[data-search]"));
 
+  // Filters survive a reload (after save, delete or import). Storage can throw
+  // in a private window; the page then just starts unfiltered.
+  const STORE = "wedding_guest_filters";
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) || "{}");
+    box.value = saved.search || "";
+    venue.value = saved.venue || "";
+    invited.value = saved.invited || "";
+  } catch {}
+
+  function save() {
+    try {
+      localStorage.setItem(
+        STORE,
+        JSON.stringify({ search: box.value, venue: venue.value, invited: invited.value }),
+      );
+    } catch {}
+  }
+
   function apply() {
+    save();
     const needle = box.value.trim().toLowerCase();
     const side = venue.value;
     const state = invited.value;

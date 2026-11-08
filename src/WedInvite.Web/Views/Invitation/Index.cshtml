@@ -258,7 +258,10 @@
             <div class="event__venue-item">
               <p class="event__venue-side">Tại @Model.EventVenue.SideLabel</p>
               <p class="event__addr">@Model.EventVenue.Address</p>
-              <a class="event__map" href="@Model.EventVenue.MapUrl" target="_blank" rel="noopener">Xem chỉ đường</a>
+              @if (!string.IsNullOrWhiteSpace(Model.EventVenue.MapUrl))
+              {
+                <a class="event__map" href="@Model.EventVenue.MapUrl" target="_blank" rel="noopener">Xem chỉ đường</a>
+              }
             </div>
           </div>
         </div>

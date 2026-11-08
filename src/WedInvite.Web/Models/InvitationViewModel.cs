@@ -22,7 +22,7 @@ public sealed class InvitationViewModel
 
     public DateTimeOffset EventAt => ShowVuQuy ? Wedding.VuQuyAt : Wedding.CeremonyAt;
 
-    public VenueOptions EventVenue => ShowVuQuy ? Wedding.BrideVenue : CeremonyVenue;
+    public VenueOptions EventVenue => ShowVuQuy ? Wedding.VuQuyVenue : CeremonyVenue;
 
     public bool ShowPersonalParty => Guest?.InvitedAt is not null;
 

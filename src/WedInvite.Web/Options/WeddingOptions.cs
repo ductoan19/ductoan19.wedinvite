@@ -22,7 +22,11 @@ public sealed class WeddingOptions
     /// <summary>Lễ Vu Quy, held at the bride's house; shown instead of the
     /// ceremony to bride-side guests.</summary>
     public DateTimeOffset VuQuyAt { get; set; } =
-        new(2026, 11, 22, 7, 30, 0, TimeSpan.FromHours(7));
+        new(2026, 11, 22, 7, 0, 0, TimeSpan.FromHours(7));
+
+    /// <summary>Where the Lễ Vu Quy is held. Not the same house as
+    /// <see cref="BrideVenue"/>, which is where the bride-side party is.</summary>
+    public VenueOptions VuQuyVenue { get; set; } = new();
 
     public string LunarDate { get; set; } = string.Empty;
 
